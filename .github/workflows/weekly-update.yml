@@ -1,0 +1,125 @@
+name: Weekly US Equity Positioning Update
+
+on:
+  schedule:
+    # Every Monday at 00:00 UTC = 08:00 AM HKT (after Friday close & CFTC TFF release)
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+    inputs:
+      send_email:
+        description: 'Send email briefing after refresh'
+        required: false
+        default: false
+        type: boolean
+      reason:
+        description: 'Optional note for commit message (e.g. post-FOMC / OPEX / CFTC update)'
+        required: false
+        default: 'manual on-demand refresh'
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: positioning-weekly-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch live CFTC TFF + Yahoo Finance data & rebuild dashboard
+        run: |
+          python3 update_dashboard.py
+
+      - name: Publish run summary to GitHub Step Summary
+        run: |
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open("data/positioning_data.json"))
+          s = d["summary"]
+          u = d["ubs"]
+          lines = [
+              "## US Equities Market Positioning Monitor — Weekly Snapshot",
+              "",
+              f"- **Generated:** {d['meta']['generated_at_hkt']} (`{d['meta']['generated_at_utc']}`)",
+              f"- **Market Close:** `{s['as_of']}` | **CFTC TFF:** `{s['cftc_as_of']}`",
+              f"- **Composite Score:** **{s['comp_score']:.1f}/100** (`{s['comp_z']:+.2f}σ`, **{s['regime']['label']}**)",
+              f"- **Systematic vs Discretionary:** `{s['sys_z']:+.2f}σ` vs `{s['disc_z']:+.2f}σ`",
+              f"- **10% Vol-Control / CTA:** `{s['vol_ctrl_alloc']:.1f}%` (RV20 `{s['rv20']:.1f}%`) | CTA `{s['cta_signal']:+.1f}%`",
+              f"- **UBS Internals (Cheong):** 4M Recovery `{u['irs_4m']:+.1f}%` | 2M `{u['irs_2m']:+.1f}%` | NDX 50D-200D `{u['ndx_dc'][3]:+.2f}%`",
+              "",
+              "| Pillar | Indicator | Latest | Regime |",
+              "|---|---|---|---|",
+          ]
+          for row in d["scorecard"]:
+              lines.append(f"| {row['pillar']} | {row['label']} | `{row['display_val']}` | **{row['signal']['label']}** |")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Upload refreshed artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: us-equity-positioning-dashboard
+          path: |
+            index.html
+            us_equity_positioning_dashboard.html
+            data/positioning_data.json
+            data/weekly_email.html
+          retention-days: 30
+
+      - name: Commit and push updated data & dashboard
+        env:
+          REFRESH_REASON: ${{ github.event.inputs.reason || 'scheduled weekly refresh' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/positioning_data.json data/weekly_email.html index.html us_equity_positioning_dashboard.html
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(data): update US equity positioning dashboard (${REFRESH_REASON})"
+            git push origin HEAD:main
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Send weekly positioning briefing email
+        if: github.event_name == 'schedule' || inputs.send_email == true
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: |
+          python3 scripts/send_email.py --attach us_equity_positioning_dashboard.html

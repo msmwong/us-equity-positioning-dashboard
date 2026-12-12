@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>US Equities Market Positioning Monitor</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b1019;
+    --bg-elev: #111927;
+    --bg-card: #151f30;
+    --bg-card-2: #192438;
+    --border: #243248;
+    --border-soft: #1d2a3d;
+    --text: #e8eef7;
+    --text-dim: #9db0c9;
+    --text-muted: #6f84a0;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --teal: #14b8a6;
+    --violet: #a78bfa;
+    --grid: rgba(148, 163, 184, 0.12);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    --tooltip-bg: rgba(11, 16, 25, 0.96);
+    --pill-ok-bg: rgba(16, 185, 129, 0.14);
+    --pill-ok-fg: #34d399;
+    --pill-cool-bg: rgba(56, 189, 248, 0.14);
+    --pill-cool-fg: #7dd3fc;
+    --pill-neutral-bg: rgba(148, 163, 184, 0.14);
+    --pill-neutral-fg: #cbd5e1;
+    --pill-warn-bg: rgba(245, 158, 11, 0.16);
+    --pill-warn-fg: #fbbf24;
+    --pill-alert-bg: rgba(244, 63, 94, 0.16);
+    --pill-alert-fg: #fb7185;
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f7fb;
+    --bg-elev: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-2: #f8fafc;
+    --border: #dbe3ee;
+    --border-soft: #e7edf5;
+    --text: #0f172a;
+    --text-dim: #475569;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-2: #4f46e5;
+    --emerald: #059669;
+    --amber: #d97706;
+    --rose: #dc2626;
+    --teal: #0d9488;
+    --violet: #7c3aed;
+    --grid: rgba(15, 23, 42, 0.08);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    --tooltip-bg: rgba(15, 23, 42, 0.95);
+    --pill-ok-bg: rgba(5, 150, 105, 0.12);
+    --pill-ok-fg: #047857;
+    --pill-cool-bg: rgba(2, 132, 199, 0.12);
+    --pill-cool-fg: #0369a1;
+    --pill-neutral-bg: rgba(100, 116, 139, 0.12);
+    --pill-neutral-fg: #334155;
+    --pill-warn-bg: rgba(217, 119, 6, 0.14);
+    --pill-warn-fg: #b45309;
+    --pill-alert-bg: rgba(220, 38, 38, 0.12);
+    --pill-alert-fg: #b91c1c;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.45; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button, input, select { font-family: inherit; }
+
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 18px 20px 44px; }
+
+  /* Header */
+  .topbar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+  .brand-kicker { display: flex; align-items: center; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); display: inline-block; }
+  h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .subline { margin-top: 4px; font-size: 12.5px; color: var(--text-dim); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .seg-group { display: inline-flex; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; }
+  .seg-btn { border: 0; background: transparent; color: var(--text-dim); font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer; transition: all .15s; }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active { background: var(--accent); color: #06131f; font-weight: 700; }
+
+  .action-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--accent); background: var(--accent); color: #06131f; font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 8px; cursor: pointer; transition: opacity .15s, transform .1s; white-space: nowrap; }
+  .action-btn:hover { opacity: 0.92; text-decoration: none; }
+  .action-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .action-btn.secondary { background: var(--bg-card); color: var(--text); border-color: var(--border); font-weight: 600; }
+  .action-btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .spin { display: inline-block; animation: spin 0.9s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* Pills */
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .pill-ok { background: var(--pill-ok-bg); color: var(--pill-ok-fg); }
+  .pill-cool { background: var(--pill-cool-bg); color: var(--pill-cool-fg); }
+  .pill-neutral { background: var(--pill-neutral-bg); color: var(--pill-neutral-fg); }
+  .pill-warn { background: var(--pill-warn-bg); color: var(--pill-warn-fg); }
+  .pill-alert { background: var(--pill-alert-bg); color: var(--pill-alert-fg); }
+
+  /* KPI Strip */
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); }
+  .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .kpi-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); font-weight: 700; }
+  .kpi-val { font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 11.5px; color: var(--text-dim); margin-top: 3px; }
+
+  /* Tabs */
+  .tab-bar { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .tab-btn { border: 1px solid var(--border); background: var(--bg-card); color: var(--text-dim); font-size: 12.5px; font-weight: 600; padding: 8px 13px; border-radius: 9px; cursor: pointer; white-space: nowrap; transition: all .15s; }
+  .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #06131f; font-weight: 700; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Layout Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .grid-2-1 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 1040px) { .grid-2, .grid-3, .grid-2-1 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; box-shadow: var(--shadow); min-width: 0; margin-bottom: 14px; }
+  .grid-2 .card, .grid-3 .card, .grid-2-1 .card { margin-bottom: 0; }
+  .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+  .card-title { font-size: 14.5px; font-weight: 700; margin: 0; }
+  .card-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .subcard { background: var(--bg-card-2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 11px 12px; }
+
+  /* Charts */
+  .chart-wrap { position: relative; width: 100%; height: 270px; }
+  .chart-wrap.tall { height: 310px; }
+  .chart-wrap.sm { height: 220px; }
+  .chart-svg { width: 100%; height: 100%; display: block; }
+  .chart-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--text-dim); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-soft); }
+  .leg-items { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-swatch { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+
+  .tooltip { position: fixed; pointer-events: none; z-index: 200; background: var(--tooltip-bg); color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; font-size: 11.5px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); display: none; min-width: 170px; }
+  .tooltip .tt-date { font-weight: 700; color: #38bdf8; margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .tooltip .tt-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* Progress Bars & Meters */
+  .bar-row { margin-bottom: 9px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; margin-bottom: 3px; }
+  .bar-track { height: 7px; border-radius: 999px; background: var(--border-soft); overflow: hidden; position: relative; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); padding: 8px 9px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--accent); }
+  td { padding: 8px 9px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: rgba(56, 189, 248, 0.04); }
+
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--emerald); }
+  .neg { color: var(--rose); }
+  .warn { color: var(--amber); }
+  .muted { color: var(--text-dim); }
+
+  /* Sliders & Controls */
+  .sim-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+  @media (max-width: 720px) { .sim-grid { grid-template-columns: 1fr; } }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  /* Strategist cards */
+  .strat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; }
+  .strat-list { margin: 0; padding-left: 17px; font-size: 12px; color: var(--text-dim); }
+  .strat-list li { margin-bottom: 3px; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+  /* Modals */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(4, 8, 16, 0.72); z-index: 300; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .modal-title { font-size: 15px; font-weight: 800; }
+  .modal-close { border: 1px solid var(--border); background: transparent; color: var(--text-dim); border-radius: 7px; font-size: 18px; line-height: 1; padding: 3px 9px; cursor: pointer; }
+  .modal-close:hover { color: var(--text); border-color: var(--accent); }
+  .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .refresh-box { background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .refresh-box-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+  .refresh-desc { font-size: 12px; color: var(--text-dim); }
+  .field-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .text-input { flex: 1; min-width: 180px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; font-size: 12.5px; }
+  .check-row { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-dim); cursor: pointer; }
+  .pat-details summary { font-size: 12px; color: var(--accent); cursor: pointer; font-weight: 600; margin-bottom: 6px; }
+  .status-log { display: none; font-size: 12px; padding: 9px 11px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--text); }
+  .status-log.visible { display: block; }
+  .desk-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 600px) { .desk-fields { grid-template-columns: 1fr; } }
+  .desk-field label { display: block; font-size: 11px; color: var(--text-dim); margin-bottom: 3px; font-weight: 600; }
+  .desk-field input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px; font-size: 12.5px; }
+
+  /* Toast & Footer */
+  .toast { position: fixed; bottom: 18px; right: 18px; z-index: 400; background: var(--bg-card); border: 1px solid var(--emerald); color: var(--text); padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow); display: none; max-width: 420px; }
+  .toast.error { border-color: var(--rose); }
+  .toast.show { display: block; }
+  .footer { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HEADER -->
+  <header class="topbar">
+    <div>
+      <div class="brand-kicker">
+        <span class="live-dot"></span>
+        <span>Institutional Positioning Monitor &middot; 7 Wall Street Frameworks</span>
+        <span class="pill pill-neutral" id="hdrRegimePill">—</span>
+      </div>
+      <h1>US Equities Market Positioning Dashboard</h1>
+      <div class="subline" id="hdrSubline">Loading live CFTC TFF &amp; market feeds...</div>
+    </div>
+    <div class="toolbar">
+      <div class="seg-group" id="tfGroup" aria-label="Timeframe">
+        <button class="seg-btn" data-tf="3M">3M</button>
+        <button class="seg-btn active" data-tf="1Y">1Y</button>
+        <button class="seg-btn" data-tf="3Y">3Y</button>
+        <button class="seg-btn" data-tf="5Y">5Y</button>
+      </div>
+      <button class="action-btn" id="refreshOpenBtn"><span id="refreshBtnIcon">&#8635;</span> Refresh Data</button>
+      <button class="action-btn secondary" id="deskModalOpenBtn">&#9998; Log Desk Update</button>
+      <button class="action-btn secondary" id="exportCsvBtn">&#8681; CSV</button>
+      <button class="action-btn secondary" id="themeToggleBtn" title="Toggle Dark/Light theme">&#9728; Light</button>
+    </div>
+  </header>
+
+  <!-- KPI STRIP -->
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <!-- TAB BAR -->
+  <nav class="tab-bar" id="tabBar" role="tablist">
+    <button class="tab-btn active" data-tab="overview">Overview &amp; Composite</button>
+    <button class="tab-btn" data-tab="systematic">Systematic, CTA &amp; Plumbing</button>
+    <button class="tab-btn" data-tab="ubs">UBS Internals (Cheong)</button>
+    <button class="tab-btn" data-tab="cftc">CFTC Futures (Slow vs Fast)</button>
+    <button class="tab-btn" data-tab="retail">Retail &amp; Flows (Vanda / Citadel)</button>
+    <button class="tab-btn" data-tab="sectors">Sector Crowding (GS / MS PB)</button>
+    <button class="tab-btn" data-tab="strategists">7-House Methodology Matrix</button>
+  </nav>
+
+  <!-- TAB 1: OVERVIEW & COMPOSITE -->
+  <section class="tab-panel active" id="tab-overview">
+    <div class="grid-2-1">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Composite US Equity Positioning vs. S&amp;P 500</h2>
+            <div class="card-sub">Deutsche Bank-style standardized composite: 50% Systematic (CTA, Vol-Control, Vol Term) + 50% Discretionary (CFTC, Retail, Credit)</div>
+          </div>
+          <div class="seg-group" id="compModeGroup">
+            <button class="seg-btn active" data-mode="score">Score (0–100)</button>
+            <button class="seg-btn" data-mode="split">Sys vs Disc (Z)</button>
+          </div>
+        </div>
+        <div class="chart-wrap tall" id="chartComposite"></div>
+        <div class="chart-legend" id="legendComposite"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">8-Pillar Live Z-Score Decomposition</h2>
+            <div class="card-sub">Rolling 3-year standardized positioning by cohort</div>
+          </div>
+          <span class="pill pill-cool" id="splitBadge">—</span>
+        </div>
+        <div id="pillarZBars"></div>
+        <div class="subcard" style="margin-top:12px;font-size:12px;" id="regimeInsightBox"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">10-Pillar Live Positioning Scorecard</h2>
+            <div class="card-sub">Exact metrics compiled into the weekly email digest &amp; GitHub Actions summary</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pillar</th>
+                <th>Indicator &amp; Context</th>
+                <th class="num">Latest</th>
+                <th>Regime</th>
+              </tr>
+            </thead>
+            <tbody id="scorecardBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Wall Street Desk Consensus Tracker</h2>
+            <div class="card-sub">Latest reported street prints + live UBS 4M Recovery Score (editable via Log Desk Update)</div>
+          </div>
+          <button class="action-btn secondary" style="padding:4px 9px;font-size:11px;" id="deskEditQuickBtn">Edit Prints</button>
+        </div>
+        <div id="deskBars"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SYSTEMATIC, CTA & PLUMBING -->
+  <section class="tab-panel" id="tab-systematic">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">10% Volatility-Control Equity Allocation vs. SPX RV20 / RV60</h2>
+            <div class="card-sub">Citadel / DB / MS style target-volatility sleeve: alloc = clamp(10% / max(RV20, RV60), 15%, 150%)</div>
+          </div>
+          <span class="pill pill-cool" id="badgeVolCtrl">—</span>
+        </div>
+        <div class="chart-wrap" id="chartVolCtrl"></div>
+        <div class="chart-legend">
+          <div class="leg-items">
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>10% Vol-Control Alloc (%)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--rose)"></span>20D Realized Vol (%)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--amber)"></span>60D Realized Vol (%)</span>
+          </div>
+          <span>High vol forces mechanical de-leveraging</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Multi-Horizon CTA Trend Signal &amp; Live Pivot Ladder</h2>
+            <div class="card-sub">Vol-scaled SPX trend across 20D, 50D, 100D EMAs &amp; 200D SMA (-100% Max Short to +100% Max Long)</div>
+          </div>
+          <span class="pill pill-warn" id="badgeCta">—</span>
+        </div>
+        <div class="chart-wrap" id="chartCta"></div>
+        <div class="chart-legend">
+          <div class="leg-items">
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--violet)"></span>CTA Trend Signal (%)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--text-muted)"></span>S&amp;P 500 (Right)</span>
+          </div>
+          <span id="ctaPivotSummary">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Interactive 20D Vol-Control Roll-Off Simulator</h2>
+            <div class="card-sub">Simulate how upcoming quiet vs. volatile SPX sessions change 20D RV and unlock mechanical vol-control buying</div>
+          </div>
+        </div>
+        <div class="sim-grid">
+          <div class="subcard">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:700;">SIMULATED DAILY |MOVE| (%)</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;">
+              <input type="range" id="simDailyMove" min="0.2" max="2.5" step="0.1" value="0.6">
+              <span class="mono" style="margin-left:8px;font-weight:700;" id="simDailyMoveVal">0.6%</span>
+            </div>
+          </div>
+          <div class="subcard">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:700;">TRADING DAYS FORWARD</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;">
+              <input type="range" id="simHorizon" min="1" max="20" step="1" value="10">
+              <span class="mono" style="margin-left:8px;font-weight:700;" id="simHorizonVal">10d</span>
+            </div>
+          </div>
+          <div class="subcard">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:700;">VOL-TARGET AUM ($B)</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;">
+              <input type="range" id="simAum" min="150" max="500" step="25" value="350">
+              <span class="mono" style="margin-left:8px;font-weight:700;" id="simAumVal">$350B</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid-3" id="simOutputs" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">CTA &amp; Systematic Pivot Levels + Scenario Flow Grid</h2>
+            <div class="card-sub">Live SPX &amp; NDX technical triggers alongside Citadel/GS-style asymmetric flow estimates</div>
+          </div>
+          <div class="seg-group" id="ctaHorizonGroup">
+            <button class="seg-btn active" data-h="1w">1-Week</button>
+            <button class="seg-btn" data-h="1m">1-Month</button>
+          </div>
+        </div>
+        <div id="pivotTableWrap" style="margin-bottom:10px;"></div>
+        <div id="ctaFlowGrid"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Options Volatility Term Structure (VIX / VIX3M) &amp; IV&minus;RV20 Spread</h2>
+          <div class="card-sub">Backwardation (VIX &gt; VIX3M, ratio &gt; 1.0) signals acute hedging demand &amp; short-gamma dealer stress</div>
+        </div>
+        <span class="pill pill-neutral" id="badgeVixTerm">—</span>
+      </div>
+      <div class="chart-wrap sm" id="chartVixTerm"></div>
+      <div class="chart-legend">
+        <div class="leg-items">
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--rose)"></span>VIX Spot</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>VIX3M (3-Month)</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--amber)"></span>SPX 20D RV</span>
+        </div>
+        <span id="vixSkewFooter">—</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: UBS INTERNALS (REBECCA CHEONG) -->
+  <section class="tab-panel" id="tab-ubs">
+    <div class="grid-2-1">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">UBS-Style 2M &amp; 4M Intraday Recovery Score Proxy vs. S&amp;P 500</h2>
+            <div class="card-sub">Live SPX OHLC rolling 42D &amp; 84D dip-buying vs. rally-fading impulse &mdash; separates organic discretionary conviction from hollow short-covering</div>
+          </div>
+          <span class="pill pill-alert" id="badgeUbsIrs">—</span>
+        </div>
+        <div class="chart-wrap tall" id="chartUbsIrs"></div>
+        <div class="chart-legend">
+          <div class="leg-items">
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>4M Score (Structural, 84D)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--amber)"></span>2M Score (Fast, 42D)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--text-muted)"></span>S&amp;P 500 (Right)</span>
+          </div>
+          <span>Bullish &gt; +25% &middot; Neutral 0&ndash;15% &middot; Bearish &lt; 0% (Sell Rallies)</span>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <h2 class="card-title">Rebecca Cheong&rsquo;s Tactical Stress Monitors</h2>
+            <div class="card-sub">Live market-internal triggers from UBS Market Internal Insight</div>
+          </div>
+
+          <div class="subcard">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:12.5px;">CTA Trigger: Simultaneous Death Cross</strong>
+              <span class="pill pill-alert" id="ubsDcBadge">—</span>
+            </div>
+            <div id="ubsDcBars"></div>
+            <div style="font-size:11.5px;color:var(--text-dim);margin-top:6px;" id="ubsDcNote"></div>
+          </div>
+
+          <div class="subcard">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:12.5px;">Risk Parity Equity / Bond Vol Ratio</strong>
+              <span class="mono warn" style="font-weight:800;font-size:13px;" id="ubsRpRatio">—</span>
+            </div>
+            <div class="mono" style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-dim);margin-bottom:5px;" id="ubsRpVols"></div>
+            <div style="font-size:11.5px;color:var(--text-dim);">Elevated SPX realized volatility relative to Treasuries (TLT) pressures Risk Parity &amp; multi-asset equity weights until large daily swings roll off.</div>
+          </div>
+
+          <div class="subcard">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:12.5px;">Last 20D Intraday Tape Character</strong>
+              <span class="mono" style="font-size:12px;font-weight:700;" id="ubsTapeRatio">—</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-dim);">Counts sessions closing strongly off intraday lows (dip-buys) vs. fading intraday highs (rally-fades).</div>
+          </div>
+        </div>
+
+        <div class="subcard" style="border-color:var(--accent);">
+          <div style="font-size:12px;font-weight:700;margin-bottom:3px;">UBS Market Internal Insight Framework</div>
+          <div style="font-size:11.5px;color:var(--text-dim);">
+            Cheong&rsquo;s framework watches for divergence between rapid short-covering rallies (UBXXSHRT) and weak 2M/4M Intraday Recovery Scores, alongside Retail Market Maker (RMM) flows, foreign-listed US ETF flows (8&times; multiplier), and pension/TDF quarter-end rebalancing cliffs.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3" id="ubsScorecardGrid"></div>
+  </section>
+
+  <!-- TAB 4: CFTC FUTURES -->
+  <section class="tab-panel" id="tab-cftc">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">CFTC Traders in Financial Futures (TFF) &mdash; Slow Money vs. Fast Money</h2>
+          <div class="card-sub">Live weekly CFTC public API (Net Positions as % of Open Interest, 10Y &amp; 1Y percentiles). Captures the institutional Asset Manager vs. Hedge Fund divergence.</div>
+        </div>
+        <div class="seg-group" id="cftcContractGroup">
+          <button class="seg-btn active" data-c="ES">E-Mini S&amp;P (ES)</button>
+          <button class="seg-btn" data-c="NQ">Nasdaq-100 (NQ)</button>
+          <button class="seg-btn" data-c="RTY">Russell 2000 (RTY)</button>
+          <button class="seg-btn" data-c="VIX">VIX Futures</button>
+        </div>
+      </div>
+      <div class="chart-wrap tall" id="chartCftc"></div>
+      <div class="chart-legend">
+        <div class="leg-items">
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>Asset Managers / Slow Money (% OI)</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--rose)"></span>Leveraged Funds / Hedge Funds (% OI)</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--emerald)"></span>Non-Reportables / Small Spec (% OI)</span>
+        </div>
+        <span id="cftcChartNote">—</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Cross-Contract CFTC Positioning Table (10Y Percentiles &amp; 5Y Z-Scores)</h2>
+          <div class="card-sub" id="cftcTableSub">Latest CFTC Tuesday report</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Contract</th>
+              <th class="num">Open Interest</th>
+              <th class="num">Asset Mgr % OI</th>
+              <th class="num">AM 1W Chg</th>
+              <th class="num">AM 10Y Pct</th>
+              <th class="num">Lev Funds % OI</th>
+              <th class="num">LM 1W Chg</th>
+              <th class="num">LM 10Y Pct</th>
+              <th class="num">Small Spec % OI</th>
+            </tr>
+          </thead>
+          <tbody id="cftcTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: RETAIL & FLOWS -->
+  <section class="tab-panel" id="tab-retail">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">3x Leveraged ETF Retail Speculation Proxy (10D MA Bull Share %)</h2>
+            <div class="card-sub">Live dollar-volume ratio: (TQQQ + SOXL) / (TQQQ + SQQQ + SOXL + SOXS) &mdash; public daily proxy for VandaTrack &amp; Citadel retail momentum</div>
+          </div>
+          <span class="pill pill-cool" id="badgeRetail">—</span>
+        </div>
+        <div class="chart-wrap" id="chartRetail"></div>
+        <div class="chart-legend">
+          <div class="leg-items">
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--emerald)"></span>3x Bull ETF Share (10D MA %)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--text-muted)"></span>S&amp;P 500 (Right)</span>
+          </div>
+          <span>&gt;75% = Speculative Euphoria &middot; &lt;55% = Retail Capitulation</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Market Breadth (RSP / SPY) &amp; High-Yield Credit Appetite</h2>
+            <div class="card-sub">Tracks equal-weight participation vs. mega-cap concentration (VandaTrack concentration risk &amp; BofA breadth component)</div>
+          </div>
+          <span class="pill pill-neutral" id="badgeBreadth">—</span>
+        </div>
+        <div class="chart-wrap" id="chartBreadth"></div>
+        <div class="chart-legend">
+          <div class="leg-items">
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--teal)"></span>RSP / SPY Ratio (&times;100)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--text-muted)"></span>S&amp;P 500 (Right)</span>
+          </div>
+          <span>Rising = Broad Participation &middot; Falling = Narrow Mega-Cap Leadership</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:6px;">VandaTrack Retail Lens</h3>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.55;">
+          Vanda Research monitors daily net retail purchases across single stocks, broad ETFs, and leveraged products, emphasizing <strong>concentration divergence</strong> (headline inflows vs. ex-top-2 AI names) and <strong>retail breadth</strong> (% of top-500 active stocks net bought).
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:6px;">Citadel Flow-of-Funds Lens</h3>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.55;">
+          Scott Rubner&rsquo;s framework combines market-maker retail cash &amp; options flow with mechanical calendar plumbing: <strong>corporate buyback open/blackout windows</strong>, dealer gamma flip zones, month-end pension rebalances, and passive 401(k)/retirement inflows.
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:6px;">BofA Contrarian Flow Lens</h3>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.55;">
+          Michael Hartnett &amp; Jill Carey Hall triangulate weekly EPFR equity/bond/MMF flows against the <strong>Bull &amp; Bear Indicator (0&ndash;10)</strong>, <strong>FMS Cash Rule</strong> (&lt;4.0% Sell / &gt;4.5% Buy), and client cohort splits (Institutions vs. Hedge Funds vs. Private Clients).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: SECTOR CROWDING -->
+  <section class="tab-panel" id="tab-sectors">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">11 GICS Sector Rotation, Relative Momentum &amp; Prime Brokerage Crowding Matrix</h2>
+          <div class="card-sub">Live SPDR sector ETF returns, 1M relative alpha vs. SPY, 20D realized vol &amp; 52W range position paired with GS / MS Prime Brokerage flow notes (click headers to sort)</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="ticker">Ticker</th>
+              <th class="sortable" data-sort="name">Sector</th>
+              <th class="num sortable" data-sort="price">Price</th>
+              <th class="num sortable" data-sort="r1w">1W %</th>
+              <th class="num sortable" data-sort="r1m">1M %</th>
+              <th class="num sortable" data-sort="r3m">3M %</th>
+              <th class="num sortable" data-sort="rel1m">Rel 1M vs SPY</th>
+              <th class="num sortable" data-sort="rv20">20D RV</th>
+              <th class="num sortable" data-sort="pos52">52W Range</th>
+              <th>GS / Desk Flow Note</th>
+              <th>Positioning Tag</th>
+            </tr>
+          </thead>
+          <tbody id="sectorTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 7: 7-HOUSE METHODOLOGY MATRIX -->
+  <section class="tab-panel" id="tab-strategists">
+    <div class="filter-bar" id="houseFilterBar"></div>
+    <div class="grid-2" id="strategistCards"></div>
+    <div class="card" style="margin-top:14px;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Side-by-Side Institutional Methodology Comparison (All 7 Houses)</h2>
+          <div class="card-sub">How Wall Street strategists measure US equity positioning &mdash; and how each maps to live public proxies in this dashboard</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Institution &amp; Lead</th>
+              <th>Flagship Indicator(s)</th>
+              <th>Primary Data Edge</th>
+              <th>Key Trigger / Threshold</th>
+              <th>Cadence</th>
+              <th>Live Public Proxy</th>
+            </tr>
+          </thead>
+          <tbody id="methodTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <span id="footerLeft">Zero-dependency offline-capable dashboard &middot; Live CFTC TFF + Yahoo Finance feeds.</span>
+    <span>Institutional desk benchmarks editable via &ldquo;Log Desk Update&rdquo; or <code>data/desk_benchmarks.json</code>.</span>
+  </footer>
+</div>
+
+<!-- FLOATING CHART TOOLTIP -->
+<div class="tooltip" id="chartTooltip"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toastEl"></div>
+
+<!-- MODAL 1: REFRESH DATA (Matches us-recession-indicator-dashboard) -->
+<div class="modal-backdrop" id="refreshModal" role="dialog" aria-modal="true" aria-labelledby="refreshModalTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div class="modal-title" id="refreshModalTitle">&#8635; Manual On-Demand Data Refresh</div>
+      <button class="modal-close" id="refreshCloseBtn" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="refresh-box" id="localServerBox" style="display:none;border-color:var(--emerald);">
+        <div class="refresh-box-head">
+          <span>Local Live Pipeline Detected</span>
+          <span class="pill pill-ok">Ready</span>
+        </div>
+        <div class="refresh-desc">Connected to local <code>update_dashboard.py --serve</code>. Click below to fetch all live CFTC TFF + Yahoo Finance market series immediately and hot-reload charts in place.</div>
+        <div class="field-row">
+          <button class="action-btn" id="localRefreshBtn">&#8635; Run Local Live Refresh Now</button>
+        </div>
+      </div>
+
+      <div class="refresh-box">
+        <div class="refresh-box-head">
+          <span>Trigger Cloud Refresh (GitHub Actions)</span>
+          <span class="pill pill-neutral" id="ghRunBadge">Checking...</span>
+        </div>
+        <div class="refresh-desc">
+          Dispatches GitHub Actions to fetch all live CFTC TFF &amp; Yahoo Finance feeds, recompute CTA / Vol-Control / UBS Internals / Composite Positioning, update GitHub Pages, and hot-reload the fresh dataset straight into this view (~25&ndash;45s).
+        </div>
+        <div class="field-row">
+          <input type="text" class="text-input" id="refreshReason" placeholder="Optional note (e.g. Post-FOMC / OPEX / CFTC Friday release)">
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="refreshSendEmail">
+          <span>Also email the refreshed weekly positioning briefing after update</span>
+        </label>
+        <details class="pat-details" id="patDetails">
+          <summary id="patSummary">Configure GitHub Access Token (one-time browser setup)</summary>
+          <div class="refresh-desc" style="margin-bottom:8px;">
+            Create a fine-grained token at <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> scoped only to <code>us-equity-positioning-dashboard</code> with <b>Actions: Read and write</b>. Stored only in your browser&rsquo;s <code>localStorage</code>.
+          </div>
+          <div class="field-row">
+            <input type="password" class="text-input" id="ghPatInput" placeholder="github_pat_..." autocomplete="off">
+            <button class="action-btn secondary" id="savePatBtn" type="button">Save Token</button>
+            <button class="action-btn secondary" id="clearPatBtn" type="button">Clear</button>
+          </div>
+        </details>
+        <div class="field-row">
+          <button class="action-btn" id="triggerGhBtn">&#9889; Trigger Live Refresh Now</button>
+          <a class="action-btn secondary" id="openGhActionsLink" href="#" target="_blank" rel="noopener">Open GitHub Actions &#8599;</a>
+        </div>
+        <div class="status-log" id="refreshStatusLog"></div>
+      </div>
+
+      <div class="refresh-box">
+        <div class="refresh-box-head">
+          <span>Pull Latest Published Data (No Token Required)</span>
+          <span class="pill pill-cool" id="currentDataStamp">—</span>
+        </div>
+        <div class="refresh-desc">
+          Opened an emailed or saved offline copy, or already triggered GitHub Actions? Fetch the latest committed <code>positioning_data.json</code> from GitHub and update all KPIs &amp; charts in place.
+        </div>
+        <div class="field-row">
+          <button class="action-btn secondary" id="pullLatestBtn">&#8635; Pull Latest Published Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: LOG DESK UPDATE -->
+<div class="modal-backdrop" id="deskModal" role="dialog" aria-modal="true" aria-labelledby="deskModalTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div class="modal-title" id="deskModalTitle">&#9998; Log Weekly Street Desk Positioning Prints</div>
+      <button class="modal-close" id="deskCloseBtn" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="refresh-desc">
+        Override proprietary bank positioning prints (BofA Bull &amp; Bear, GS/MS Prime Leverage, Citadel CTA, VandaTrack) as weekly research notes arrive. Saved locally in your browser.
+      </div>
+      <div class="desk-fields" id="deskFieldsGrid"></div>
+      <div class="field-row" style="justify-content:space-between;margin-top:6px;">
+        <button class="action-btn secondary" id="deskResetBtn" type="button">Reset to Repo Defaults</button>
+        <button class="action-btn" id="deskSaveBtn" type="button">Save &amp; Update View</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let DATA = __DATA_JSON__;
+
+const THEME_KEY = "us_eq_pos_theme_v1";
+const PAT_KEY = "us_eq_pos_gh_pat_v1";
+const DESK_KEY = "us_eq_pos_desk_v1";
+
+const state = {
+  tf: "1Y",
+  tab: "overview",
+  compMode: "score",
+  cftcContract: "ES",
+  ctaHorizon: "1w",
+  sectorSort: { key: "rel1m", dir: -1 },
+  houseFilter: "ALL",
+};
+
+const refreshState = { busy: false, localApi: false };
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function fmtNum(v, d = 1) {
+  if (v == null || Number.isNaN(Number(v))) return "—";
+  return Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+function fmtSigned(v, d = 1, suf = "") {
+  if (v == null || Number.isNaN(Number(v))) return "—";
+  const n = Number(v);
+  return (n >= 0 ? "+" : "") + n.toFixed(d) + suf;
+}
+
+function showToast(msg, isErr = false) {
+  const el = document.getElementById("toastEl");
+  el.textContent = msg;
+  el.className = "toast show" + (isErr ? " error" : "");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.className = "toast"; }, 4200);
+}
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function applyTheme(t) {
+  const theme = t || localStorage.getItem(THEME_KEY) || "dark";
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem(THEME_KEY, theme);
+  document.getElementById("themeToggleBtn").innerHTML = theme === "dark" ? "&#9728; Light" : "&#9790; Dark";
+}
+
+function getDeskBenchmarks() {
+  const base = JSON.parse(JSON.stringify(DATA.desk_benchmarks || {}));
+  try {
+    const saved = JSON.parse(localStorage.getItem(DESK_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      for (const k of Object.keys(base)) {
+        if (saved[k] && saved[k].val != null) {
+          base[k].val = saved[k].val;
+          if (saved[k].norm != null) base[k].norm = saved[k].norm;
+          if (saved[k].date) base[k].date = saved[k].date;
+        }
+      }
+    }
+  } catch (_) {}
+  return base;
+}
+
+function filterByTf(rows) {
+  if (!rows || !rows.length) return [];
+  const lastDate = new Date(rows[rows.length - 1][0] + "T00:00:00Z");
+  const daysMap = { "3M": 95, "1Y": 370, "3Y": 1100, "5Y": 1900 };
+  const cutoff = new Date(lastDate.getTime() - (daysMap[state.tf] || 370) * 86400000);
+  const out = rows.filter(r => new Date(r[0] + "T00:00:00Z") >= cutoff);
+  return out.length >= 4 ? out : rows.slice(-10);
+}
+
+/* ---------------- SVG CHART ENGINE (Zero-Dependency) ---------------- */
+function renderLineChart(containerId, opts) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const rows = opts.rows || [];
+  if (rows.length < 2) {
+    el.innerHTML = `<div style="padding:30px;text-align:center;color:var(--text-muted);font-size:12px;">Insufficient data points.</div>`;
+    return;
+  }
+
+  const W = 760, H = opts.height || 260;
+  const pad = { top: 14, right: opts.rightSeries ? 56 : 16, bottom: 26, left: 48 };
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+
+  const leftVals = [];
+  for (const s of opts.leftSeries) {
+    for (const r of rows) {
+      const v = s.get(r);
+      if (v != null && Number.isFinite(v)) leftVals.push(v);
+    }
+  }
+  if (opts.yMin != null) leftVals.push(opts.yMin);
+  if (opts.yMax != null) leftVals.push(opts.yMax);
+  let yMin = Math.min(...leftVals), yMax = Math.max(...leftVals);
+  if (yMin === yMax) { yMin -= 1; yMax += 1; }
+  const yPad = (yMax - yMin) * 0.08;
+  if (opts.yMin == null) yMin -= yPad;
+  if (opts.yMax == null) yMax += yPad;
+
+  let rMin = 0, rMax = 1;
+  if (opts.rightSeries) {
+    const rVals = rows.map(r => opts.rightSeries.get(r)).filter(v => v != null && Number.isFinite(v));
+    rMin = Math.min(...rVals); rMax = Math.max(...rVals);
+    if (rMin === rMax) { rMin -= 1; rMax += 1; }
+    const rp = (rMax - rMin) * 0.08;
+    rMin -= rp; rMax += rp;
+  }
+
+  const xPos = i => pad.left + (i / (rows.length - 1)) * cw;
+  const yPos = v => pad.top + (1 - (v - yMin) / (yMax - yMin)) * ch;
+  const rPos = v => pad.top + (1 - (v - rMin) / (rMax - rMin)) * ch;
+
+  const gridColor = cssVar("--grid");
+  const textMuted = cssVar("--text-muted");
+
+  let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+
+  // Optional shaded bands
+  if (opts.bands) {
+    for (const b of opts.bands) {
+      const y1 = Math.max(pad.top, Math.min(pad.top + ch, yPos(b.to)));
+      const y2 = Math.max(pad.top, Math.min(pad.top + ch, yPos(b.from)));
+      if (y2 > y1) {
+        svg += `<rect x="${pad.left}" y="${y1.toFixed(1)}" width="${cw}" height="${(y2 - y1).toFixed(1)}" fill="${b.fill}" />`;
+      }
+    }
+  }
+
+  // Horizontal grid lines + Left Y ticks
+  const ticks = 4;
+  for (let t = 0; t <= ticks; t++) {
+    const val = yMin + (t / ticks) * (yMax - yMin);
+    const y = yPos(val);
+    svg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="${gridColor}" stroke-width="1"/>`;
+    svg += `<text x="${pad.left - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${textMuted}">${opts.yFmt ? opts.yFmt(val) : val.toFixed(1)}</text>`;
+    if (opts.rightSeries) {
+      const rv = rMin + (t / ticks) * (rMax - rMin);
+      svg += `<text x="${W - pad.right + 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="start" font-size="10.5" fill="${textMuted}">${opts.rFmt ? opts.rFmt(rv) : rv.toFixed(0)}</text>`;
+    }
+  }
+
+  // Optional zero / reference line
+  if (opts.refLines) {
+    for (const rl of opts.refLines) {
+      if (rl.y >= yMin && rl.y <= yMax) {
+        const y = yPos(rl.y);
+        svg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="${rl.color || textMuted}" stroke-dasharray="4,3" stroke-width="1.2"/>`;
+      }
+    }
+  }
+
+  // X axis date labels
+  const xTickCount = Math.min(5, rows.length);
+  for (let t = 0; t < xTickCount; t++) {
+    const idx = Math.round(t * (rows.length - 1) / (xTickCount - 1));
+    const x = xPos(idx);
+    svg += `<text x="${x.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10.5" fill="${textMuted}">${rows[idx][0].slice(0, 7)}</text>`;
+  }
+
+  // Right series (subtle secondary line)
+  if (opts.rightSeries) {
+    let d = "";
+    rows.forEach((r, i) => {
+      const v = opts.rightSeries.get(r);
+      if (v == null) return;
+      d += (d ? " L" : "M") + `${xPos(i).toFixed(1)},${rPos(v).toFixed(1)}`;
+    });
+    if (d) {
+      svg += `<path d="${d}" fill="none" stroke="${opts.rightSeries.color}" stroke-width="1.5" stroke-opacity="0.65" stroke-dasharray="${opts.rightSeries.dash || 'none'}"/>`;
+    }
+  }
+
+  // Left series lines
+  for (const s of opts.leftSeries) {
+    let d = "";
+    rows.forEach((r, i) => {
+      const v = s.get(r);
+      if (v == null) return;
+      d += (d ? " L" : "M") + `${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`;
+    });
+    if (d) {
+      svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2.1}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+  }
+
+  // Crosshair & overlay rect for interactive hover
+  svg += `<line class="xhair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + ch}" stroke="${cssVar('--accent')}" stroke-width="1" stroke-dasharray="3,2" style="display:none"/>`;
+  svg += `<rect class="hover-zone" x="${pad.left}" y="${pad.top}" width="${cw}" height="${ch}" fill="transparent" style="cursor:crosshair"/>`;
+  svg += `</svg>`;
+  el.innerHTML = svg;
+
+  const svgEl = el.querySelector("svg");
+  const xhair = el.querySelector(".xhair");
+  const zone = el.querySelector(".hover-zone");
+  const tt = document.getElementById("chartTooltip");
+
+  zone.addEventListener("mousemove", evt => {
+    const rect = svgEl.getBoundingClientRect();
+    const relX = ((evt.clientX - rect.left) / rect.width) * W;
+    const frac = Math.max(0, Math.min(1, (relX - pad.left) / cw));
+    const idx = Math.round(frac * (rows.length - 1));
+    const row = rows[idx];
+    const cx = xPos(idx);
+    xhair.setAttribute("x1", cx.toFixed(1));
+    xhair.setAttribute("x2", cx.toFixed(1));
+    xhair.style.display = "block";
+
+    let html = `<div class="tt-date">${row[0]}</div>`;
+    for (const s of opts.leftSeries) {
+      const v = s.get(row);
+      html += `<div class="tt-row"><span style="color:${s.color}">${esc(s.label)}</span><span class="mono">${v == null ? "—" : (s.fmt ? s.fmt(v) : v.toFixed(1))}</span></div>`;
+    }
+    if (opts.rightSeries) {
+      const rv = opts.rightSeries.get(row);
+      html += `<div class="tt-row"><span style="color:#cbd5e1">${esc(opts.rightSeries.label)}</span><span class="mono">${rv == null ? "—" : (opts.rightSeries.fmt ? opts.rightSeries.fmt(rv) : rv.toFixed(1))}</span></div>`;
+    }
+    tt.innerHTML = html;
+    tt.style.display = "block";
+    const left = Math.min(window.innerWidth - 210, evt.clientX + 14);
+    const top = Math.max(12, evt.clientY - 14);
+    tt.style.left = left + "px";
+    tt.style.top = top + "px";
+  });
+
+  zone.addEventListener("mouseleave", () => {
+    xhair.style.display = "none";
+    tt.style.display = "none";
+  });
+}
+
+/* ---------------- RENDER SECTIONS ---------------- */
+function renderHeaderAndKpis() {
+  const m = DATA.meta || {};
+  const s = DATA.summary;
+  const u = DATA.ubs;
+  const reg = s.regime || { label: "Neutral", pill: "pill-neutral" };
+
+  const pill = document.getElementById("hdrRegimePill");
+  pill.className = "pill " + reg.pill;
+  pill.textContent = reg.label;
+
+  document.getElementById("hdrSubline").innerHTML =
+    `Market close <b>${esc(s.as_of)}</b> &middot; CFTC TFF <b>${esc(s.cftc_as_of)}</b> &middot; ` +
+    `${m.series_count || 33} live feeds &middot; Updated <b>${esc(m.generated_at_hkt || m.generated_at_utc)}</b>`;
+
+  document.getElementById("footerLeft").innerHTML =
+    `Zero-dependency offline-capable dashboard &middot; Live CFTC TFF (${esc(s.cftc_as_of)}) + Market Close (${esc(s.as_of)}) &middot; Built ${esc(m.generated_at_hkt)}.`;
+
+  const kpis = [
+    {
+      lbl: "Composite Score",
+      pill: reg,
+      val: `${fmtNum(s.comp_score, 1)}<span style="font-size:13px;color:var(--text-muted)">/100</span>`,
+      sub: `Z: <b class="mono">${fmtSigned(s.comp_z, 2, "σ")}</b> &middot; ${fmtNum(s.comp_pct5y, 0)}th pct 5Y (${fmtSigned(s.comp_score_1w_chg, 1)} WoW)`,
+    },
+    {
+      lbl: "Sys vs. Disc Split",
+      pill: { label: s.sys_z < s.disc_z ? "Sys Washed" : "Sys Leading", pill: s.sys_z < -1 ? "pill-ok" : "pill-cool" },
+      val: `<span class="${s.sys_z < 0 ? 'neg' : 'pos'}">${fmtSigned(s.sys_z, 2, "σ")}</span> <span style="font-size:13px;color:var(--text-muted)">/</span> <span class="${s.disc_z >= 0 ? 'pos' : 'neg'}">${fmtSigned(s.disc_z, 2, "σ")}</span>`,
+      sub: `Systematic vs. Discretionary Z-Score (DB split)`,
+    },
+    {
+      lbl: "10% Vol-Control",
+      pill: { label: `${fmtNum(s.vol_ctrl_pct5y, 0)}th pct 5Y`, pill: s.vol_ctrl_alloc < 45 ? "pill-ok" : (s.vol_ctrl_alloc > 90 ? "pill-alert" : "pill-cool") },
+      val: `${fmtNum(s.vol_ctrl_alloc, 1)}%`,
+      sub: `SPX RV20 <b>${fmtNum(s.rv20, 1)}%</b> &middot; CTA <b>${fmtSigned(s.cta_signal, 1, "%")}</b>`,
+    },
+    {
+      lbl: "UBS 4M Recovery",
+      pill: { label: u.irs_4m < 0 ? "Sell Rallies" : (u.irs_4m > 25 ? "Bullish" : "Neutral"), pill: u.irs_4m < 0 ? "pill-alert" : (u.irs_4m > 25 ? "pill-ok" : "pill-warn") },
+      val: `<span class="${u.irs_4m >= 0 ? 'pos' : 'neg'}">${fmtSigned(u.irs_4m, 1, "%")}</span>`,
+      sub: `2M <b>${fmtSigned(u.irs_2m, 1, "%")}</b> &middot; NDX 50D-200D <b>${fmtSigned(u.ndx_dc[3], 2, "%")}</b>`,
+    },
+    {
+      lbl: "S&P 500 & VIX",
+      pill: { label: `VIX ${fmtNum(s.vix, 1)}`, pill: s.vix >= 25 ? "pill-alert" : (s.vix >= 20 ? "pill-warn" : "pill-ok") },
+      val: fmtNum(s.spx, 0),
+      sub: `1W <b class="${s.spx_1w_pct >= 0 ? 'pos' : 'neg'}">${fmtSigned(s.spx_1w_pct, 2, "%")}</b> &middot; 52W DD <b>${fmtSigned(s.spx_dd_52w, 1, "%")}</b>`,
+    },
+  ];
+
+  document.getElementById("kpiGrid").innerHTML = kpis.map(k => `
+    <div class="kpi">
+      <div class="kpi-top">
+        <span class="kpi-lbl">${esc(k.lbl)}</span>
+        <span class="pill ${k.pill.pill}">${esc(k.pill.label)}</span>
+      </div>
+      <div class="kpi-val">${k.val}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>
+  `).join("");
+}
+
+function renderOverviewTab() {
+  const rows = filterByTf(DATA.daily);
+  const s = DATA.summary;
+
+  if (state.compMode === "score") {
+    renderLineChart("chartComposite", {
+      rows,
+      height: 300,
+      yMin: 0,
+      yMax: 100,
+      yFmt: v => v.toFixed(0),
+      bands: [
+        { from: 0, to: 25, fill: "rgba(16,185,129,0.08)" },
+        { from: 75, to: 100, fill: "rgba(244,63,94,0.08)" },
+      ],
+      refLines: [{ y: 50, color: cssVar("--text-muted") }],
+      leftSeries: [
+        { label: "Composite Score", color: cssVar("--accent"), width: 2.3, get: r => r[11], fmt: v => v.toFixed(1) + "/100" },
+      ],
+      rightSeries: { label: "S&P 500", color: cssVar("--text-muted"), dash: "3,2", get: r => r[1], fmt: v => fmtNum(v, 0) },
+    });
+    document.getElementById("legendComposite").innerHTML = `
+      <div class="leg-items">
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>Composite Positioning (0&ndash;100)</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--text-muted)"></span>S&amp;P 500 (Right)</span>
+      </div>
+      <span>&lt;25 Washed-Out (Green) &middot; &gt;75 Stretched (Red)</span>`;
+  } else {
+    renderLineChart("chartComposite", {
+      rows,
+      height: 300,
+      yMin: -2.6,
+      yMax: 2.6,
+      yFmt: v => fmtSigned(v, 1, "σ"),
+      refLines: [{ y: 0, color: cssVar("--text-muted") }],
+      leftSeries: [
+        { label: "Systematic Z", color: cssVar("--violet"), width: 2.2, get: r => r[13], fmt: v => fmtSigned(v, 2, "σ") },
+        { label: "Discretionary Z", color: cssVar("--emerald"), width: 2.2, get: r => r[14], fmt: v => fmtSigned(v, 2, "σ") },
+        { label: "Composite Z", color: cssVar("--accent"), width: 1.8, get: r => r[12], fmt: v => fmtSigned(v, 2, "σ") },
+      ],
+      rightSeries: { label: "S&P 500", color: cssVar("--text-muted"), dash: "3,2", get: r => r[1], fmt: v => fmtNum(v, 0) },
+    });
+    document.getElementById("legendComposite").innerHTML = `
+      <div class="leg-items">
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--violet)"></span>Systematic Z</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--emerald)"></span>Discretionary Z</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>Composite Z</span>
+      </div>
+      <span>Positive = Overweight &middot; Negative = Underweight</span>`;
+  }
+
+  // 8-Pillar Z bars
+  document.getElementById("splitBadge").textContent = `Gap: ${fmtSigned((s.disc_z || 0) - (s.sys_z || 0), 2, "σ")}`;
+  const pz = s.pillar_z || {};
+  const pillars = [
+    { lbl: "CTA Trend Following (Sys)", val: pz.cta },
+    { lbl: "10% Vol-Control Alloc (Sys)", val: pz.vol_ctrl },
+    { lbl: "VIX Term Contango (Sys)", val: pz.vix_term },
+    { lbl: "VIX Futures Short-Vol (Sys)", val: pz.vix_carry },
+    { lbl: "CFTC Leveraged Funds (Disc)", val: pz.cftc_lm },
+    { lbl: "CFTC Asset Managers (Disc)", val: pz.cftc_am },
+    { lbl: "3x ETF Retail Bull Share (Disc)", val: pz.retail_lev },
+    { lbl: "HYG/LQD Credit Appetite (Disc)", val: pz.credit },
+  ];
+  document.getElementById("pillarZBars").innerHTML = pillars.map(p => {
+    const v = p.val || 0;
+    const pct = Math.max(4, Math.min(96, ((v + 2.5) / 5.0) * 100));
+    const col = v <= -1.0 ? "var(--rose)" : (v >= 1.0 ? "var(--emerald)" : "var(--accent)");
+    return `
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span>${esc(p.lbl)}</span>
+          <span class="mono" style="font-weight:700;color:${col}">${fmtSigned(v, 2, "σ")}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${col}"></div></div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("regimeInsightBox").innerHTML =
+    `<b>Regime Readout (${esc(s.regime.label)}):</b> Composite positioning sits at <b>${fmtNum(s.comp_score, 1)}/100</b> (${fmtSigned(s.comp_z, 2, "σ")}, ${fmtNum(s.comp_pct5y, 0)}th pct 5Y). ` +
+    `Systematic strategies (${fmtSigned(s.sys_z, 2, "σ")}) vs. Discretionary/Futures (${fmtSigned(s.disc_z, 2, "σ")}) show ` +
+    `${Math.abs((s.disc_z || 0) - (s.sys_z || 0)) >= 1.0 ? "a wide mechanical-vs-fundamental divergence" : "broad alignment across investor cohorts"}.`;
+
+  // Scorecard table
+  document.getElementById("scorecardBody").innerHTML = (DATA.scorecard || []).map(r => `
+    <tr>
+      <td style="font-weight:600;color:var(--text-dim);white-space:nowrap;">${esc(r.pillar)}</td>
+      <td><div style="font-weight:700;">${esc(r.label)}</div><div style="font-size:11px;color:var(--text-muted);">${esc(r.detail)}</div></td>
+      <td class="num mono" style="font-weight:700;white-space:nowrap;">${esc(r.display_val)}</td>
+      <td><span class="pill ${r.signal.pill}">${esc(r.signal.label)}</span></td>
+    </tr>
+  `).join("");
+
+  // Desk Consensus bars
+  const desk = getDeskBenchmarks();
+  document.getElementById("deskBars").innerHTML = Object.values(desk).map(d => {
+    const n = Math.max(3, Math.min(98, Number(d.norm || 50)));
+    const col = n <= 25 ? "var(--emerald)" : (n >= 75 ? "var(--rose)" : "var(--accent)");
+    return `
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span><b>${esc(d.label)}</b> <span style="font-size:11px;color:var(--text-muted)">(${esc(d.date)})</span></span>
+          <span class="mono" style="font-weight:700;color:${col}">${esc(d.val)}${esc(d.unit)}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${n}%;background:${col}"></div></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${esc(d.note)}</div>
+      </div>`;
+  }).join("");
+}
+
+function renderSystematicTab() {
+  const rows = filterByTf(DATA.daily);
+  const s = DATA.summary;
+
+  document.getElementById("badgeVolCtrl").textContent = `${fmtNum(s.vol_ctrl_alloc, 1)}% (${fmtNum(s.vol_ctrl_pct5y, 0)}th pct)`;
+  renderLineChart("chartVolCtrl", {
+    rows,
+    yMin: 0,
+    yFmt: v => v.toFixed(0) + "%",
+    leftSeries: [
+      { label: "10% Vol-Control", color: cssVar("--accent"), width: 2.3, get: r => r[7], fmt: v => v.toFixed(1) + "%" },
+      { label: "SPX 20D RV", color: cssVar("--rose"), width: 1.7, get: r => r[5], fmt: v => v.toFixed(1) + "%" },
+      { label: "SPX 60D RV", color: cssVar("--amber"), width: 1.6, get: r => r[6], fmt: v => v.toFixed(1) + "%" },
+    ],
+  });
+
+  document.getElementById("badgeCta").textContent = `${fmtSigned(s.cta_signal, 1, "%")} (${fmtNum(s.cta_pct5y, 0)}th pct)`;
+  renderLineChart("chartCta", {
+    rows,
+    yMin: -100,
+    yMax: 100,
+    yFmt: v => fmtSigned(v, 0, "%"),
+    refLines: [{ y: 0, color: cssVar("--text-muted") }],
+    leftSeries: [
+      { label: "CTA Trend Signal", color: cssVar("--violet"), width: 2.3, get: r => r[8], fmt: v => fmtSigned(v, 1, "%") },
+    ],
+    rightSeries: { label: "S&P 500", color: cssVar("--text-muted"), dash: "3,2", get: r => r[1], fmt: v => fmtNum(v, 0) },
+  });
+
+  const pv = s.cta_pivots || {};
+  document.getElementById("ctaPivotSummary").textContent =
+    `SPX ${fmtNum(s.spx, 0)} vs 20D ${fmtNum(pv.spx_short_20d, 0)} / 50D ${fmtNum(pv.spx_med_50d, 0)} / 200D ${fmtNum(pv.spx_long_200d, 0)}`;
+
+  // Pivot table
+  const pivotRows = [
+    ["SPX Short-Term (20D EMA)", s.spx, pv.spx_short_20d],
+    ["SPX Medium-Term (50D EMA)", s.spx, pv.spx_med_50d],
+    ["SPX Medium-Long (100D EMA)", s.spx, pv.spx_med_100d],
+    ["SPX Long-Term (200D SMA)", s.spx, pv.spx_long_200d],
+    ["NDX Short-Term (20D EMA)", s.ndx, pv.ndx_short_20d],
+    ["NDX Long-Term (200D SMA)", s.ndx, pv.ndx_long_200d],
+  ];
+  document.getElementById("pivotTableWrap").innerHTML = `
+    <table>
+      <thead><tr><th>CTA Trigger Level</th><th class="num">Spot</th><th class="num">Pivot</th><th class="num">Gap</th><th>Status</th></tr></thead>
+      <tbody>${pivotRows.map(([lbl, spot, lvl]) => {
+        const gap = lvl ? ((spot / lvl) - 1) * 100 : 0;
+        return `<tr>
+          <td>${esc(lbl)}</td>
+          <td class="num mono">${fmtNum(spot, 1)}</td>
+          <td class="num mono">${fmtNum(lvl, 1)}</td>
+          <td class="num mono ${gap >= 0 ? 'pos' : 'neg'}">${fmtSigned(gap, 2, "%")}</td>
+          <td><span class="pill ${gap >= 0 ? 'pill-ok' : 'pill-alert'}">${gap >= 0 ? "Above (Long)" : "Below (Sell)"}</span></td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table>`;
+
+  renderCtaFlowGrid();
+  updateVolSim();
+
+  // VIX Term Structure
+  document.getElementById("badgeVixTerm").textContent =
+    `VIX/VIX3M: ${fmtNum(s.vix_ratio, 3)}x · IV-RV20: ${fmtSigned(s.iv_rv_spread, 1)}`;
+  renderLineChart("chartVixTerm", {
+    rows,
+    height: 215,
+    yFmt: v => v.toFixed(0),
+    leftSeries: [
+      { label: "VIX Spot", color: cssVar("--rose"), width: 2.1, get: r => r[2], fmt: v => v.toFixed(1) },
+      { label: "VIX3M", color: cssVar("--accent"), width: 1.9, get: r => r[3], fmt: v => v.toFixed(1) },
+      { label: "SPX 20D RV", color: cssVar("--amber"), width: 1.6, get: r => r[5], fmt: v => v.toFixed(1) + "%" },
+    ],
+  });
+  document.getElementById("vixSkewFooter").textContent =
+    `CBOE SKEW: ${fmtNum(s.skew, 1)} · VIX ${fmtNum(s.vix, 1)} vs VIX3M ${fmtNum(s.vix3m, 1)} (${s.vix_ratio > 1 ? "Backwardation / Stress" : "Contango / Normal"})`;
+}
+
+function renderCtaFlowGrid() {
+  const s = DATA.summary;
+  // Scale illustrative CTA flows dynamically around current CTA trend positioning
+  const baseScale = s.cta_signal < -20 ? 1.0 : (s.cta_signal > 40 ? 0.6 : 0.85);
+  const scenarios = state.ctaHorizon === "1w"
+    ? [
+        { name: "Up Tape (+2σ)", flow: Math.round(32 * baseScale + (s.cta_signal < 0 ? 14 : -10)), note: "Reclaims short/med pivots; short covering" },
+        { name: "Flat Tape (0σ)", flow: Math.round(6 * baseScale + (s.cta_signal < -30 ? 8 : -2)), note: "Modest drift / vol-decay rebalancing" },
+        { name: "Down Tape (-2σ)", flow: Math.round(-28 * baseScale - (s.cta_signal > 20 ? 22 : 6)), note: "Presses short triggers / deleverages longs" },
+      ]
+    : [
+        { name: "Up Tape (+2σ / 1M)", flow: Math.round(78 * baseScale + (s.cta_signal < 0 ? 28 : -20)), note: "Full trend flip + 200D reclaim buying" },
+        { name: "Flat Tape (0σ / 1M)", flow: Math.round(18 * baseScale + (s.cta_signal < -30 ? 14 : -6)), note: "Gradual normalization as vol rolls off" },
+        { name: "Down Tape (-2σ / 1M)", flow: Math.round(-64 * baseScale - (s.cta_signal > 20 ? 36 : 10)), note: "Deep systematic supply across SPX/NDX" },
+      ];
+  document.getElementById("ctaFlowGrid").innerHTML = `
+    <div class="grid-3" style="margin-bottom:0;">
+      ${scenarios.map(sc => `
+        <div class="subcard">
+          <div style="font-size:11px;color:var(--text-muted);font-weight:700;">${esc(sc.name)}</div>
+          <div class="mono ${sc.flow >= 0 ? 'pos' : 'neg'}" style="font-size:18px;font-weight:800;margin:3px 0;">${sc.flow >= 0 ? '+' : ''}$${sc.flow}B</div>
+          <div style="font-size:11px;color:var(--text-dim);">${esc(sc.note)}</div>
+        </div>`).join("")}
+    </div>`;
+}
+
+function updateVolSim() {
+  const move = parseFloat(document.getElementById("simDailyMove").value);
+  const days = parseInt(document.getElementById("simHorizon").value, 10);
+  const aum = parseFloat(document.getElementById("simAum").value);
+  document.getElementById("simDailyMoveVal").textContent = move.toFixed(1) + "%";
+  document.getElementById("simHorizonVal").textContent = days + "d";
+  document.getElementById("simAumVal").textContent = "$" + aum.toFixed(0) + "B";
+
+  const rets = (DATA.spx_rets_65 || []).slice();
+  if (rets.length < 20) return;
+  for (let i = 0; i < days; i++) {
+    rets.push((i % 2 === 0 ? 1 : -1) * move);
+  }
+  const stdev = arr => {
+    const mu = arr.reduce((a, b) => a + b, 0) / arr.length;
+    const v = arr.reduce((a, b) => a + (b - mu) ** 2, 0) / (arr.length - 1);
+    return Math.sqrt(Math.max(0, v)) * Math.sqrt(252);
+  };
+  const projRv20 = stdev(rets.slice(-20));
+  const projRv60 = stdev(rets.slice(-60));
+  const effVol = Math.max(projRv20, projRv60);
+  const projAlloc = Math.max(15, Math.min(150, (10.0 / effVol) * 100.0));
+  const curAlloc = DATA.summary.vol_ctrl_alloc || 50;
+  const deltaAlloc = projAlloc - curAlloc;
+  const estFlow = (deltaAlloc / 100.0) * aum;
+
+  document.getElementById("simOutputs").innerHTML = `
+    <div class="subcard">
+      <div style="font-size:11px;color:var(--text-muted);font-weight:700;">PROJECTED RV20 / RV60</div>
+      <div class="mono" style="font-size:17px;font-weight:800;margin-top:3px;">${projRv20.toFixed(1)}% <span style="color:var(--text-muted);font-size:12px;">/ ${projRv60.toFixed(1)}%</span></div>
+      <div style="font-size:11px;color:var(--text-dim);">Current: ${fmtNum(DATA.summary.rv20, 1)}% / ${fmtNum(DATA.summary.rv60, 1)}%</div>
+    </div>
+    <div class="subcard">
+      <div style="font-size:11px;color:var(--text-muted);font-weight:700;">TARGET EQUITY ALLOC</div>
+      <div class="mono ${deltaAlloc >= 0 ? 'pos' : 'neg'}" style="font-size:17px;font-weight:800;margin-top:3px;">${projAlloc.toFixed(1)}% (${fmtSigned(deltaAlloc, 1, "pp")})</div>
+      <div style="font-size:11px;color:var(--text-dim);">Current 10% Vol-Control: ${fmtNum(curAlloc, 1)}%</div>
+    </div>
+    <div class="subcard">
+      <div style="font-size:11px;color:var(--text-muted);font-weight:700;">IMPLIED MECHANICAL FLOW</div>
+      <div class="mono ${estFlow >= 0 ? 'pos' : 'neg'}" style="font-size:17px;font-weight:800;margin-top:3px;">${estFlow >= 0 ? '+' : ''}$${estFlow.toFixed(1)}B</div>
+      <div style="font-size:11px;color:var(--text-dim);">On $${aum.toFixed(0)}B modeled vol-target AUM</div>
+    </div>`;
+}
+
+function renderUbsTab() {
+  const u = DATA.ubs;
+  const s = DATA.summary;
+  const rows = filterByTf(u.irs_series || []);
+
+  const badge = document.getElementById("badgeUbsIrs");
+  badge.className = "pill " + (u.irs_4m < 0 ? "pill-alert" : (u.irs_4m > 25 ? "pill-ok" : "pill-warn"));
+  badge.textContent = `4M: ${fmtSigned(u.irs_4m, 1, "%")} · 2M: ${fmtSigned(u.irs_2m, 1, "%")}`;
+
+  renderLineChart("chartUbsIrs", {
+    rows,
+    height: 300,
+    yFmt: v => fmtSigned(v, 0, "%"),
+    bands: [
+      { from: -30, to: 0, fill: "rgba(244,63,94,0.08)" },
+      { from: 25, to: 45, fill: "rgba(16,185,129,0.08)" },
+    ],
+    refLines: [
+      { y: 0, color: cssVar("--rose") },
+      { y: 25, color: cssVar("--emerald") },
+    ],
+    leftSeries: [
+      { label: "4M Score (84D)", color: cssVar("--accent"), width: 2.3, get: r => r[3], fmt: v => fmtSigned(v, 1, "%") },
+      { label: "2M Score (42D)", color: cssVar("--amber"), width: 1.9, get: r => r[2], fmt: v => fmtSigned(v, 1, "%") },
+    ],
+    rightSeries: { label: "S&P 500", color: cssVar("--text-muted"), dash: "3,2", get: r => r[1], fmt: v => fmtNum(v, 0) },
+  });
+
+  // Death Cross Monitor
+  const spxDc = u.spx_dc, ndxDc = u.ndx_dc;
+  const minSpread = Math.min(spxDc[3], ndxDc[3]);
+  const dcBadge = document.getElementById("ubsDcBadge");
+  if (minSpread < 0) { dcBadge.className = "pill pill-alert"; dcBadge.textContent = "Death Cross Active"; }
+  else if (minSpread < 1.0) { dcBadge.className = "pill pill-alert"; dcBadge.textContent = "On Verge (<1%)"; }
+  else if (minSpread < 2.5) { dcBadge.className = "pill pill-warn"; dcBadge.textContent = "Narrowing"; }
+  else { dcBadge.className = "pill pill-ok"; dcBadge.textContent = "Healthy Spread"; }
+
+  const dcItems = [
+    { lbl: "Nasdaq-100 (50D vs 200D)", spread: ndxDc[3], prev: ndxDc[4], spot: ndxDc[0], m200: ndxDc[2] },
+    { lbl: "S&P 500 (50D vs 200D)", spread: spxDc[3], prev: spxDc[4], spot: spxDc[0], m200: spxDc[2] },
+  ];
+  document.getElementById("ubsDcBars").innerHTML = dcItems.map(item => {
+    const pct = Math.max(4, Math.min(96, ((item.spread + 4) / 14) * 100));
+    const col = item.spread < 1.0 ? "var(--rose)" : (item.spread < 2.5 ? "var(--amber)" : "var(--emerald)");
+    return `
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span>${esc(item.lbl)}</span>
+          <span class="mono" style="font-weight:700;color:${col}">${fmtSigned(item.spread, 2, "%")} <span style="color:var(--text-muted);font-weight:400;">(20d ago ${fmtSigned(item.prev, 2, "%")})</span></span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${col}"></div></div>
+      </div>`;
+  }).join("");
+  document.getElementById("ubsDcNote").textContent =
+    `NDX spot ${fmtNum(ndxDc[0], 0)} vs 200D ${fmtNum(ndxDc[2], 0)}; SPX spot ${fmtNum(spxDc[0], 0)} vs 200D ${fmtNum(spxDc[2], 0)}. Simultaneous SPX+NDX death crosses are rare institutional CTA sell catalysts.`;
+
+  document.getElementById("ubsRpRatio").textContent = `${fmtNum(u.rp_vol_ratio, 2)}x`;
+  document.getElementById("ubsRpVols").innerHTML =
+    `<span>SPX 20D RV: <b class="${s.rv20 > 20 ? 'neg' : ''}">${fmtNum(s.rv20, 1)}%</b></span>` +
+    `<span>TLT 20D RV: <b>${fmtNum(u.tlt_rv20, 1)}%</b></span>`;
+  document.getElementById("ubsTapeRatio").innerHTML =
+    `<span class="pos">${u.dip_buys_20d} Dip-Buys</span> / <span class="neg">${u.rally_fades_20d} Rally-Fades</span>`;
+
+  // 3-Column UBS Internals Scorecard
+  const cols = [
+    {
+      title: "Bearish / Cautionary Internals",
+      pill: "pill-alert",
+      tag: "Watchlist",
+      items: [
+        `<b>4M Intraday Recovery Score (${fmtSigned(u.irs_4m, 1, "%")}):</b> ${u.irs_4m < 0 ? "Negative territory indicates investors selling into strength rather than accumulating dips." : "Currently positive; watch for drops below +15%."}`,
+        `<b>Death-Cross Compression:</b> NDX 50D-200D at <b>${fmtSigned(ndxDc[3], 2, "%")}</b> &amp; SPX at <b>${fmtSigned(spxDc[3], 2, "%")}</b> &mdash; key CTA regime threshold.`,
+        `<b>Risk Parity Equity Vol Stress:</b> SPX/TLT 20D vol ratio at <b>${fmtNum(u.rp_vol_ratio, 2)}x</b> keeps multi-asset equity weights constrained.`,
+      ],
+    },
+    {
+      title: "Mixed / Neutral Internals",
+      pill: "pill-warn",
+      tag: "Monitor",
+      items: [
+        `<b>2M Fast Recovery Score (${fmtSigned(u.irs_2m, 1, "%")}):</b> Tracks near-term tactical tape quality (${u.dip_buys_20d} dip-buy vs ${u.rally_fades_20d} fade sessions over 20D).`,
+        `<b>Options Term &amp; Hedging:</b> VIX/VIX3M at <b>${fmtNum(s.vix_ratio, 3)}x</b>, SKEW <b>${fmtNum(s.skew, 1)}</b>, IV&minus;RV20 <b>${fmtSigned(s.iv_rv_spread, 1)}</b>.`,
+        `<b>Retail &amp; Foreign Real-Money:</b> Track UBS RMM Flow &amp; foreign-listed US ETF flows (8&times; multiplier) alongside 3x ETF bull share (${fmtNum(s.retail_bull_share, 1)}%).`,
+      ],
+    },
+    {
+      title: "Supportive / Asymmetric Buffers",
+      pill: "pill-ok",
+      tag: "Tailwinds",
+      items: [
+        `<b>Systematic Positioning Reset:</b> Vol-Control (${fmtNum(s.vol_ctrl_alloc, 1)}%) &amp; CTA (${fmtSigned(s.cta_signal, 1, "%")}) leave substantial mechanical re-leveraging capacity once vol cools.`,
+        `<b>Institutional / PB Dry Powder:</b> Light prime brokerage net leverage creates upside convexity if fundamentals hold.`,
+        `<b>Corporate Buyback &amp; Rebalance Windows:</b> Monitor S&amp;P 500 open buyback windows and month/quarter-end pension &amp; TDF rebalancing.`,
+      ],
+    },
+  ];
+  document.getElementById("ubsScorecardGrid").innerHTML = cols.map(c => `
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">${esc(c.title)}</h3>
+        <span class="pill ${c.pill}">${esc(c.tag)}</span>
+      </div>
+      <ul class="strat-list">${c.items.map(i => `<li style="margin-bottom:6px;">${i}</li>`).join("")}</ul>
+    </div>
+  `).join("");
+}
+
+function renderCftcTab() {
+  const key = state.cftcContract;
+  const rows = filterByTf((DATA.cftc_weekly || {})[key] || []);
+  const cs = (DATA.cftc_summary || {})[key] || {};
+
+  renderLineChart("chartCftc", {
+    rows,
+    height: 300,
+    yFmt: v => fmtSigned(v, 0, "%"),
+    refLines: [{ y: 0, color: cssVar("--text-muted") }],
+    leftSeries: [
+      { label: "Asset Managers % OI", color: cssVar("--accent"), width: 2.3, get: r => r[1], fmt: v => fmtSigned(v, 1, "%") },
+      { label: "Leveraged Funds % OI", color: cssVar("--rose"), width: 2.1, get: r => r[2], fmt: v => fmtSigned(v, 1, "%") },
+      { label: "Non-Reportables % OI", color: cssVar("--emerald"), width: 1.7, get: r => r[3], fmt: v => fmtSigned(v, 1, "%") },
+    ],
+  });
+  document.getElementById("cftcChartNote").textContent =
+    `${key} (${cs.date || "—"}): AM ${fmtSigned(cs.am_pct, 1, "%")} (${fmtNum(cs.am_pct10y, 0)}th pct 10Y) vs LM ${fmtSigned(cs.lm_pct, 1, "%")} (${fmtNum(cs.lm_pct10y, 0)}th pct 10Y)`;
+
+  document.getElementById("cftcTableSub").textContent = `CFTC TFF Futures-Only report as of ${DATA.summary.cftc_as_of} (10Y percentiles across ~550 weeks)`;
+  const names = { ES: "E-Mini S&P 500 (ES)", NQ: "Nasdaq-100 Mini (NQ)", RTY: "Russell 2000 (RTY)", VIX: "CBOE VIX Futures" };
+  document.getElementById("cftcTableBody").innerHTML = ["ES", "NQ", "RTY", "VIX"].map(k => {
+    const r = (DATA.cftc_summary || {})[k];
+    if (!r) return "";
+    return `
+      <tr>
+        <td style="font-weight:700;">${esc(names[k])}</td>
+        <td class="num mono">${Number(r.oi).toLocaleString()}</td>
+        <td class="num mono ${r.am_pct >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${fmtSigned(r.am_pct, 2, "%")}</td>
+        <td class="num mono ${r.am_1w_chg >= 0 ? 'pos' : 'neg'}">${fmtSigned(r.am_1w_chg, 2, "pp")}</td>
+        <td class="num mono">${fmtNum(r.am_pct10y, 1)}%</td>
+        <td class="num mono ${r.lm_pct >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${fmtSigned(r.lm_pct, 2, "%")}</td>
+        <td class="num mono ${r.lm_1w_chg >= 0 ? 'pos' : 'neg'}">${fmtSigned(r.lm_1w_chg, 2, "pp")}</td>
+        <td class="num mono">${fmtNum(r.lm_pct10y, 1)}%</td>
+        <td class="num mono">${fmtSigned(r.nr_pct, 2, "%")}</td>
+      </tr>`;
+  }).join("");
+}
+
+function renderRetailTab() {
+  const rows = filterByTf(DATA.daily);
+  const s = DATA.summary;
+
+  document.getElementById("badgeRetail").textContent = `${fmtNum(s.retail_bull_share, 1)}% (${fmtNum(s.retail_bull_pct5y, 0)}th pct 5Y)`;
+  renderLineChart("chartRetail", {
+    rows,
+    yMin: 30,
+    yMax: 95,
+    yFmt: v => v.toFixed(0) + "%",
+    refLines: [{ y: 50, color: cssVar("--text-muted") }, { y: 75, color: cssVar("--rose") }],
+    leftSeries: [
+      { label: "3x Bull Share (10D MA)", color: cssVar("--emerald"), width: 2.2, get: r => r[9], fmt: v => v.toFixed(1) + "%" },
+    ],
+    rightSeries: { label: "S&P 500", color: cssVar("--text-muted"), dash: "3,2", get: r => r[1], fmt: v => fmtNum(v, 0) },
+  });
+
+  document.getElementById("badgeBreadth").textContent = `RSP/SPY: ${fmtNum(s.rsp_spy, 2)} · HYG/LQD: ${fmtNum(s.hyg_lqd, 2)}`;
+  renderLineChart("chartBreadth", {
+    rows,
+    yFmt: v => v.toFixed(1),
+    leftSeries: [
+      { label: "RSP/SPY x100", color: cssVar("--teal"), width: 2.2, get: r => r[10], fmt: v => v.toFixed(2) },
+    ],
+    rightSeries: { label: "S&P 500", color: cssVar("--text-muted"), dash: "3,2", get: r => r[1], fmt: v => fmtNum(v, 0) },
+  });
+}
+
+function renderSectorsTab() {
+  const list = (DATA.sectors || []).slice();
+  const { key, dir } = state.sectorSort;
+  list.sort((a, b) => {
+    const va = a[key], vb = b[key];
+    if (typeof va === "string") return va.localeCompare(vb) * dir;
+    return ((va || 0) - (vb || 0)) * dir;
+  });
+
+  document.getElementById("sectorTableBody").innerHTML = list.map(s => `
+    <tr>
+      <td class="mono" style="font-weight:800;color:var(--accent);">${esc(s.ticker)}</td>
+      <td style="font-weight:600;">${esc(s.name)}</td>
+      <td class="num mono">$${fmtNum(s.price, 2)}</td>
+      <td class="num mono ${s.r1w >= 0 ? 'pos' : 'neg'}">${fmtSigned(s.r1w, 2, "%")}</td>
+      <td class="num mono ${s.r1m >= 0 ? 'pos' : 'neg'}">${fmtSigned(s.r1m, 2, "%")}</td>
+      <td class="num mono ${s.r3m >= 0 ? 'pos' : 'neg'}">${fmtSigned(s.r3m, 2, "%")}</td>
+      <td class="num mono ${s.rel1m >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${fmtSigned(s.rel1m, 2, "%")}</td>
+      <td class="num mono">${s.rv20 != null ? fmtNum(s.rv20, 1) + "%" : "—"}</td>
+      <td class="num mono">${fmtNum(s.pos52, 0)}%</td>
+      <td style="font-size:12px;">${esc(s.gs_flow)}</td>
+      <td><span class="pill pill-neutral">${esc(s.desk_tag)}</span></td>
+    </tr>
+  `).join("");
+}
+
+function renderStrategistsTab() {
+  const list = DATA.strategists || [];
+  const houses = [{ id: "ALL", label: `All ${list.length} Houses` }, ...list.map(x => ({ id: x.id, label: x.firm }))];
+  document.getElementById("houseFilterBar").innerHTML = houses.map(h => `
+    <button class="tab-btn ${state.houseFilter === h.id ? 'active' : ''}" data-house="${esc(h.id)}">${esc(h.label)}</button>
+  `).join("");
+
+  document.querySelectorAll("#houseFilterBar button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.houseFilter = btn.dataset.house;
+      renderStrategistsTab();
+    });
+  });
+
+  const shown = state.houseFilter === "ALL" ? list : list.filter(x => x.id === state.houseFilter);
+  document.getElementById("strategistCards").innerHTML = shown.map(h => `
+    <div class="strat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div>
+          <h3 style="margin:0;font-size:15px;font-weight:800;">${esc(h.firm)}</h3>
+          <div style="font-size:11.5px;color:var(--text-muted);">${esc(h.leads)}</div>
+        </div>
+        <span class="pill pill-cool">${esc(h.cadence)}</span>
+      </div>
+      <div style="font-size:12px;"><b>Flagship:</b> ${esc(h.flagship)}</div>
+      <div style="font-size:12px;color:var(--text-dim);"><b>Data Edge:</b> ${esc(h.edge)}</div>
+      <ul class="strat-list">${(h.metrics || []).map(m => `<li>${esc(m)}</li>`).join("")}</ul>
+      <div class="subcard" style="font-size:11.5px;">
+        <div><b>Trigger:</b> ${esc(h.threshold)}</div>
+        <div style="margin-top:4px;color:var(--text-dim);"><b>Latest / Proxy:</b> ${esc(h.proxy)}</div>
+      </div>
+    </div>
+  `).join("");
+
+  document.getElementById("methodTableBody").innerHTML = list.map(h => `
+    <tr>
+      <td><b>${esc(h.firm)}</b><div style="font-size:11px;color:var(--text-muted);">${esc(h.leads)}</div></td>
+      <td>${esc(h.flagship)}</td>
+      <td style="color:var(--text-dim);">${esc(h.edge)}</td>
+      <td>${esc(h.threshold)}</td>
+      <td style="white-space:nowrap;">${esc(h.cadence)}</td>
+      <td style="color:var(--accent);">${esc(h.proxy)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderActiveTab() {
+  if (state.tab === "overview") renderOverviewTab();
+  else if (state.tab === "systematic") renderSystematicTab();
+  else if (state.tab === "ubs") renderUbsTab();
+  else if (state.tab === "cftc") renderCftcTab();
+  else if (state.tab === "retail") renderRetailTab();
+  else if (state.tab === "sectors") renderSectorsTab();
+  else if (state.tab === "strategists") renderStrategistsTab();
+}
+
+function renderEverything() {
+  renderHeaderAndKpis();
+  renderActiveTab();
+}
+
+/* ---------------- CSV EXPORT ---------------- */
+function exportCsv() {
+  const cols = DATA.daily_cols || [];
+  const rows = [cols.join(",")];
+  for (const r of (DATA.daily || [])) {
+    rows.push(r.map(v => v == null ? "" : v).join(","));
+  }
+  const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `us_equity_positioning_${DATA.summary.as_of || "latest"}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Exported daily positioning dataset to CSV");
+}
+
+/* ---------------- DESK BENCHMARKS MODAL ---------------- */
+function openDeskModal() {
+  const desk = getDeskBenchmarks();
+  document.getElementById("deskFieldsGrid").innerHTML = Object.entries(desk).map(([k, d]) => `
+    <div class="desk-field">
+      <label for="df_${k}">${esc(d.label)} (${esc(d.unit)})</label>
+      <input id="df_${k}" data-key="${k}" type="number" step="any" value="${esc(d.val)}">
+    </div>
+  `).join("");
+  document.getElementById("deskModal").classList.add("open");
+}
+
+function closeDeskModal() {
+  document.getElementById("deskModal").classList.remove("open");
+}
+
+/* ---------------- ON-DEMAND REFRESH MODAL ---------------- */
+function repoInfo() {
+  const m = DATA.meta || {};
+  return {
+    owner: m.repo_owner || "msmwong",
+    repo: m.repo_name || "us-equity-positioning-dashboard",
+    workflow: m.workflow_file || "weekly-update.yml",
+  };
+}
+
+function setStatusLog(htmlMsg) {
+  const log = document.getElementById("refreshStatusLog");
+  log.innerHTML = htmlMsg;
+  log.classList.add("visible");
+}
+
+function setBusy(isBusy) {
+  refreshState.busy = isBusy;
+  document.getElementById("refreshBtnIcon").classList.toggle("spin", isBusy);
+  document.getElementById("triggerGhBtn").disabled = isBusy;
+  document.getElementById("pullLatestBtn").disabled = isBusy;
+  const localBtn = document.getElementById("localRefreshBtn");
+  if (localBtn) localBtn.disabled = isBusy;
+}
+
+function updatePatUi() {
+  const saved = localStorage.getItem(PAT_KEY) || "";
+  document.getElementById("ghPatInput").value = saved;
+  document.getElementById("patSummary").textContent = saved
+    ? "GitHub Access Token configured (stored in this browser) — click to edit"
+    : "Configure GitHub Access Token (one-time browser setup)";
+}
+
+async function detectLocalServer() {
+  if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+  try {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 1400);
+    const resp = await fetch("/api/status", { cache: "no-store", signal: ctrl.signal });
+    clearTimeout(tid);
+    if (resp.ok) {
+      const info = await resp.json();
+      if (info && info.local_refresh_server) {
+        refreshState.localApi = true;
+        document.getElementById("localServerBox").style.display = "flex";
+      }
+    }
+  } catch (_) {}
+}
+
+async function fetchLatestRunStatus() {
+  const { owner, repo, workflow } = repoInfo();
+  const badge = document.getElementById("ghRunBadge");
+  const pat = localStorage.getItem(PAT_KEY) || "";
+  const headers = { Accept: "application/vnd.github+json" };
+  if (pat) headers.Authorization = `Bearer ${pat}`;
+  try {
+    const resp = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow}/runs?per_page=1`,
+      { headers, cache: "no-store" }
+    );
+    if (!resp.ok) { badge.textContent = "Status unavailable"; return null; }
+    const j = await resp.json();
+    const run = (j.workflow_runs || [])[0];
+    if (!run) { badge.textContent = "No runs yet"; return null; }
+    if (run.status === "completed") {
+      badge.className = `pill ${run.conclusion === "success" ? "pill-ok" : "pill-warn"}`;
+      badge.textContent = `Last: ${run.conclusion} (${run.updated_at.slice(0, 10)})`;
+    } else {
+      badge.className = "pill pill-cool";
+      badge.textContent = `Running: ${run.status}`;
+    }
+    return run;
+  } catch (_) {
+    badge.textContent = "Offline";
+    return null;
+  }
+}
+
+async function pullLatestPublishedData(preferGitHubSha = true) {
+  const { owner, repo } = repoInfo();
+  const pat = localStorage.getItem(PAT_KEY) || "";
+  const prevStamp = DATA.meta && DATA.meta.generated_at_utc;
+  const candidates = [];
+
+  if (preferGitHubSha) {
+    try {
+      const headers = { Accept: "application/vnd.github+json" };
+      if (pat) headers.Authorization = `Bearer ${pat}`;
+      const cResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/commits/main`, { headers, cache: "no-store" });
+      if (cResp.ok) {
+        const cj = await cResp.json();
+        if (cj && cj.sha) {
+          candidates.push(`https://raw.githubusercontent.com/${owner}/${repo}/${cj.sha}/data/positioning_data.json`);
+        }
+      }
+    } catch (_) {}
+  }
+  candidates.push(`https://raw.githubusercontent.com/${owner}/${repo}/main/data/positioning_data.json?t=${Date.now()}`);
+  if (window.location.protocol.startsWith("http")) {
+    candidates.push(`./data/positioning_data.json?t=${Date.now()}`);
+  }
+
+  let fresh = null;
+  for (const url of candidates) {
+    try {
+      const resp = await fetch(url, { cache: "no-store" });
+      if (resp.ok) {
+        const parsed = await resp.json();
+        if (parsed && parsed.meta && parsed.summary && parsed.daily) {
+          fresh = parsed;
+          break;
+        }
+      }
+    } catch (_) {}
+  }
+  if (!fresh) throw new Error("Could not fetch latest positioning_data.json from GitHub or local host.");
+
+  DATA = fresh;
+  renderEverything();
+  const newStamp = DATA.meta.generated_at_hkt || DATA.meta.generated_at_utc;
+  const changed = fresh.meta.generated_at_utc !== prevStamp;
+  showToast(
+    changed
+      ? `Updated (${newStamp}) · Composite: ${fmtNum(DATA.summary.comp_score, 1)}/100`
+      : `Already on latest published data (${newStamp}) · Composite: ${fmtNum(DATA.summary.comp_score, 1)}/100`
+  );
+  return changed;
+}
+
+async function triggerGithubRefresh() {
+  const pat = (localStorage.getItem(PAT_KEY) || "").trim();
+  if (!pat) {
+    document.getElementById("patDetails").open = true;
+    setStatusLog("Please save a fine-grained GitHub token first (Actions: Read &amp; write on this repo), or click <b>Open GitHub Actions</b> to trigger manually.");
+    return;
+  }
+  const { owner, repo, workflow } = repoInfo();
+  const reason = (document.getElementById("refreshReason").value || "").trim() || "on-demand dashboard refresh";
+  const sendEmail = document.getElementById("refreshSendEmail").checked ? "true" : "false";
+
+  setBusy(true);
+  const triggeredAt = Date.now();
+  setStatusLog("Dispatching GitHub Actions workflow <code>" + workflow + "</code>...");
+
+  try {
+    const resp = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow}/dispatches`,
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${pat}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ref: "main", inputs: { send_email: sendEmail, reason } }),
+      }
+    );
+    if (!resp.ok) {
+      const txt = await resp.text();
+      throw new Error(`GitHub API HTTP ${resp.status}: ${txt.slice(0, 180)}`);
+    }
+    setStatusLog("Workflow dispatched! Waiting for GitHub Actions runner to start...");
+
+    const deadline = Date.now() + 240000;
+    let runUrl = `https://github.com/${owner}/${repo}/actions/workflows/${workflow}`;
+    let matchedRun = null;
+
+    while (Date.now() < deadline) {
+      await new Promise(r => setTimeout(r, 4000));
+      const run = await fetchLatestRunStatus();
+      const elapsed = Math.round((Date.now() - triggeredAt) / 1000);
+      if (run && Date.parse(run.created_at) >= triggeredAt - 15000) {
+        matchedRun = run;
+        runUrl = run.html_url;
+      }
+      if (matchedRun) {
+        if (matchedRun.status === "completed") {
+          if (matchedRun.conclusion === "success") {
+            setStatusLog(`Workflow succeeded in ${elapsed}s (<a href="${runUrl}" target="_blank" rel="noopener">view run</a>). Hot-reloading fresh dataset...`);
+            await pullLatestPublishedData(true);
+            setStatusLog(`Done! Dashboard hot-reloaded with live data (${DATA.meta.generated_at_hkt}). <a href="${runUrl}" target="_blank" rel="noopener">View run &#8599;</a>`);
+          } else {
+            setStatusLog(`Workflow finished with status: <b>${matchedRun.conclusion}</b>. <a href="${runUrl}" target="_blank" rel="noopener">Inspect logs &#8599;</a>`);
+            showToast(`GitHub Actions ended with ${matchedRun.conclusion}`, true);
+          }
+          setBusy(false);
+          return;
+        }
+        setStatusLog(`GitHub Actions: <b>${matchedRun.status}</b> (${elapsed}s elapsed) · <a href="${runUrl}" target="_blank" rel="noopener">watch live &#8599;</a>`);
+      } else {
+        setStatusLog(`Queued on GitHub Actions (${elapsed}s elapsed) · <a href="${runUrl}" target="_blank" rel="noopener">open runs &#8599;</a>`);
+      }
+    }
+    setStatusLog(`Still running after 4m — <a href="${runUrl}" target="_blank" rel="noopener">check GitHub Actions &#8599;</a> and click Pull Latest Published Data when done.`);
+  } catch (err) {
+    setStatusLog(`Error: ${err.message}`);
+    showToast("Refresh failed — see modal log", true);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function runLocalRefresh() {
+  setBusy(true);
+  setStatusLog("Running local <code>update_dashboard.py</code> pipeline across CFTC TFF &amp; Yahoo Finance feeds...");
+  try {
+    const resp = await fetch("/api/refresh", { method: "POST", cache: "no-store" });
+    const payload = await resp.json();
+    if (!resp.ok || !payload.ok) throw new Error(payload.error || `HTTP ${resp.status}`);
+    DATA = payload.dataset;
+    renderEverything();
+    setStatusLog(`Local refresh complete (${DATA.meta.generated_at_hkt})! All charts &amp; scorecard updated.`);
+    showToast(`Refreshed locally! Composite: ${fmtNum(DATA.summary.comp_score, 1)}/100`);
+  } catch (err) {
+    setStatusLog(`Local refresh error: ${err.message}`);
+    showToast("Local refresh failed", true);
+  } finally {
+    setBusy(false);
+  }
+}
+
+function openRefreshModal() {
+  const { owner, repo, workflow } = repoInfo();
+  document.getElementById("openGhActionsLink").href = `https://github.com/${owner}/${repo}/actions/workflows/${workflow}`;
+  document.getElementById("currentDataStamp").textContent = (DATA.meta && (DATA.meta.generated_at_hkt || DATA.meta.generated_at_utc)) || "—";
+  updatePatUi();
+  document.getElementById("refreshModal").classList.add("open");
+  detectLocalServer();
+  fetchLatestRunStatus();
+}
+
+function closeRefreshModal() {
+  document.getElementById("refreshModal").classList.remove("open");
+}
+
+/* ---------------- WIRE EVENTS ---------------- */
+document.querySelectorAll("#tfGroup .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#tfGroup .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.tf = btn.dataset.tf;
+    renderActiveTab();
+  });
+});
+
+document.querySelectorAll("#tabBar .tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#tabBar .tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    state.tab = btn.dataset.tab;
+    document.getElementById("tab-" + state.tab).classList.add("active");
+    renderActiveTab();
+  });
+});
+
+document.querySelectorAll("#compModeGroup .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#compModeGroup .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.compMode = btn.dataset.mode;
+    renderOverviewTab();
+  });
+});
+
+document.querySelectorAll("#cftcContractGroup .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#cftcContractGroup .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.cftcContract = btn.dataset.c;
+    renderCftcTab();
+  });
+});
+
+document.querySelectorAll("#ctaHorizonGroup .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#ctaHorizonGroup .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.ctaHorizon = btn.dataset.h;
+    renderCtaFlowGrid();
+  });
+});
+
+["simDailyMove", "simHorizon", "simAum"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateVolSim);
+});
+
+document.querySelectorAll("#tab-sectors th.sortable").forEach(th => {
+  th.addEventListener("click", () => {
+    const k = th.dataset.sort;
+    if (state.sectorSort.key === k) state.sectorSort.dir *= -1;
+    else { state.sectorSort.key = k; state.sectorSort.dir = -1; }
+    renderSectorsTab();
+  });
+});
+
+document.getElementById("themeToggleBtn").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme") || "dark";
+  applyTheme(cur === "dark" ? "light" : "dark");
+  renderActiveTab();
+});
+
+document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+
+// Desk modal events
+document.getElementById("deskModalOpenBtn").addEventListener("click", openDeskModal);
+document.getElementById("deskEditQuickBtn").addEventListener("click", openDeskModal);
+document.getElementById("deskCloseBtn").addEventListener("click", closeDeskModal);
+document.getElementById("deskModal").addEventListener("click", e => { if (e.target.id === "deskModal") closeDeskModal(); });
+document.getElementById("deskResetBtn").addEventListener("click", () => {
+  localStorage.removeItem(DESK_KEY);
+  closeDeskModal();
+  renderOverviewTab();
+  showToast("Reset street desk prints to repository defaults");
+});
+document.getElementById("deskSaveBtn").addEventListener("click", () => {
+  const saved = {};
+  const today = new Date().toISOString().slice(0, 10);
+  document.querySelectorAll("#deskFieldsGrid input").forEach(inp => {
+    const k = inp.dataset.key;
+    const v = parseFloat(inp.value);
+    if (!Number.isNaN(v)) saved[k] = { val: v, date: `Custom (${today})` };
+  });
+  localStorage.setItem(DESK_KEY, JSON.stringify(saved));
+  closeDeskModal();
+  renderOverviewTab();
+  showToast("Saved custom street desk positioning prints");
+});
+
+// Refresh modal events
+document.getElementById("refreshOpenBtn").addEventListener("click", openRefreshModal);
+document.getElementById("refreshCloseBtn").addEventListener("click", closeRefreshModal);
+document.getElementById("refreshModal").addEventListener("click", e => { if (e.target.id === "refreshModal") closeRefreshModal(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeRefreshModal(); closeDeskModal(); }
+});
+document.getElementById("savePatBtn").addEventListener("click", () => {
+  const val = document.getElementById("ghPatInput").value.trim();
+  if (!val) { showToast("Enter a token first", true); return; }
+  localStorage.setItem(PAT_KEY, val);
+  updatePatUi();
+  document.getElementById("patDetails").open = false;
+  showToast("GitHub token saved in this browser");
+  fetchLatestRunStatus();
+});
+document.getElementById("clearPatBtn").addEventListener("click", () => {
+  localStorage.removeItem(PAT_KEY);
+  updatePatUi();
+  showToast("GitHub token cleared");
+});
+document.getElementById("triggerGhBtn").addEventListener("click", triggerGithubRefresh);
+document.getElementById("localRefreshBtn").addEventListener("click", runLocalRefresh);
+document.getElementById("pullLatestBtn").addEventListener("click", async () => {
+  setBusy(true);
+  setStatusLog("Fetching latest committed <code>positioning_data.json</code> from GitHub...");
+  try {
+    const changed = await pullLatestPublishedData(true);
+    setStatusLog(changed
+      ? `Updated to newest published data (${DATA.meta.generated_at_hkt}).`
+      : `Checked GitHub — already viewing the latest data (${DATA.meta.generated_at_hkt}).`);
+  } catch (err) {
+    setStatusLog(`Pull failed: ${err.message}`);
+    showToast("Could not pull latest data", true);
+  } finally {
+    setBusy(false);
+  }
+});
+
+applyTheme();
+renderEverything();
+</script>
+</body>
+</html>

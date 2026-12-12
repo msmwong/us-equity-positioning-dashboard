@@ -1,0 +1,90 @@
+{
+  "updated_at": "2026-12-12",
+  "desk_benchmarks": {
+    "bofa_bb": {
+      "label": "BofA Bull & Bear (0–10)",
+      "val": 6.5,
+      "unit": "/10",
+      "date": "Dec 4, 2026",
+      "norm": 65,
+      "note": "Down from 7.1; Neutral (Buy <=2.0 / Sell >=8.0)"
+    },
+    "bofa_cash": {
+      "label": "BofA FMS Cash Level (%)",
+      "val": 3.6,
+      "unit": "%",
+      "date": "Nov 18, 2026",
+      "norm": 82,
+      "note": "Below 4.0% contrarian Sell threshold (41% net OW equities)"
+    },
+    "citadel_cta": {
+      "label": "Citadel CTA Positioning (Z)",
+      "val": -2.9,
+      "unit": "σ",
+      "date": "Dec 2, 2026",
+      "norm": 10,
+      "note": "10th pct 1Y; 10% Vol-Target cut 96%→35%; Pulse 3.5/10"
+    },
+    "ubs_irs": {
+      "label": "UBS 4M Intraday Recovery (%)",
+      "val": -4.3,
+      "unit": "%",
+      "date": "Live OHLC Proxy",
+      "norm": 22,
+      "note": "Bearish (<0%): investors fading rallies; 2M negative; watch NDX Death Cross"
+    },
+    "gs_pb_net": {
+      "label": "Goldman PB Net Leverage (%)",
+      "val": 71.4,
+      "unit": "%",
+      "date": "Dec 3, 2026",
+      "norm": 8,
+      "note": "8th pct 1Y (Global Fund L/S 45.0% = 5th pct; SI 36th pct)"
+    },
+    "ms_pb_net": {
+      "label": "Morgan Stanley US L/S Net (%)",
+      "val": 46.0,
+      "unit": "%",
+      "date": "Dec 7, 2026",
+      "norm": 14,
+      "note": "7th pct 1Y / 20th pct since 2010; passive bounce, no chase"
+    },
+    "db_cons": {
+      "label": "Deutsche Bank Equity Pos (Pct)",
+      "val": 18,
+      "unit": "th pct",
+      "date": "Nov–Dec 2026",
+      "norm": 18,
+      "note": "Near bottom of 16Y range Nov 20; Mega-Cap Tech 3.5Y low"
+    },
+    "vanda_ret": {
+      "label": "VandaTrack Retail ex-AI ($B/mo)",
+      "val": -1.53,
+      "unit": "B",
+      "date": "Nov–Dec 2026",
+      "norm": 34,
+      "note": "3rd-worst ex-AI month since 2012; NVDA +$4.38B; early Dec +$82M"
+    },
+    "aaii_spread": {
+      "label": "AAII Bull−Bear Spread (pp)",
+      "val": 8.0,
+      "unit": "pp",
+      "date": "Dec 3–10, 2026",
+      "norm": 56,
+      "note": "41.5% Bullish Dec 10; modestly above +6.5pp hist avg"
+    }
+  },
+  "sector_desk_tags": {
+    "XLK": {"gs_flow": "+1.4σ Rebound (TMT)", "desk_tag": "Buy-Dip / Short Cover"},
+    "XLC": {"gs_flow": "+1.4σ Rebound (TMT)", "desk_tag": "Long Adds & Short Cover"},
+    "XLF": {"gs_flow": "-1.5σ (99th Pct Sell)", "desk_tag": "Extreme Shorting (5:1)"},
+    "XLP": {"gs_flow": "6-Wk Short Streak", "desk_tag": "Crowded Valuation Short"},
+    "XLV": {"gs_flow": "Net Sold (Global)", "desk_tag": "Defensive Underweight"},
+    "XLI": {"gs_flow": "AI Infra Pullback", "desk_tag": "Light Re-Risking"},
+    "XLE": {"gs_flow": "Modest Overweight", "desk_tag": "Inflation / Macro Hedge"},
+    "XLY": {"gs_flow": "Net Sold", "desk_tag": "Selective / TSLA Outflow"},
+    "XLU": {"gs_flow": "Neutral / Power AI", "desk_tag": "Rate-Sensitive"},
+    "XLRE": {"gs_flow": "Net Bought (Rebound)", "desk_tag": "Rate-Sensitive Bounce"},
+    "XLB": {"gs_flow": "Schwab Top Net Buy", "desk_tag": "Cyclical Rotation"}
+  }
+}

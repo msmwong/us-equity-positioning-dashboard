@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>US Equities Market Positioning Monitor</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0b1019;
+    --bg-elev: #111927;
+    --bg-card: #151f30;
+    --bg-card-2: #192438;
+    --border: #243248;
+    --border-soft: #1d2a3d;
+    --text: #e8eef7;
+    --text-dim: #9db0c9;
+    --text-muted: #6f84a0;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --teal: #14b8a6;
+    --violet: #a78bfa;
+    --grid: rgba(148, 163, 184, 0.12);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    --tooltip-bg: rgba(11, 16, 25, 0.96);
+    --pill-ok-bg: rgba(16, 185, 129, 0.14);
+    --pill-ok-fg: #34d399;
+    --pill-cool-bg: rgba(56, 189, 248, 0.14);
+    --pill-cool-fg: #7dd3fc;
+    --pill-neutral-bg: rgba(148, 163, 184, 0.14);
+    --pill-neutral-fg: #cbd5e1;
+    --pill-warn-bg: rgba(245, 158, 11, 0.16);
+    --pill-warn-fg: #fbbf24;
+    --pill-alert-bg: rgba(244, 63, 94, 0.16);
+    --pill-alert-fg: #fb7185;
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f7fb;
+    --bg-elev: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-2: #f8fafc;
+    --border: #dbe3ee;
+    --border-soft: #e7edf5;
+    --text: #0f172a;
+    --text-dim: #475569;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-2: #4f46e5;
+    --emerald: #059669;
+    --amber: #d97706;
+    --rose: #dc2626;
+    --teal: #0d9488;
+    --violet: #7c3aed;
+    --grid: rgba(15, 23, 42, 0.08);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    --tooltip-bg: rgba(15, 23, 42, 0.95);
+    --pill-ok-bg: rgba(5, 150, 105, 0.12);
+    --pill-ok-fg: #047857;
+    --pill-cool-bg: rgba(2, 132, 199, 0.12);
+    --pill-cool-fg: #0369a1;
+    --pill-neutral-bg: rgba(100, 116, 139, 0.12);
+    --pill-neutral-fg: #334155;
+    --pill-warn-bg: rgba(217, 119, 6, 0.14);
+    --pill-warn-fg: #b45309;
+    --pill-alert-bg: rgba(220, 38, 38, 0.12);
+    --pill-alert-fg: #b91c1c;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.45; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button, input, select { font-family: inherit; }
+
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 18px 20px 44px; }
+
+  /* Header */
+  .topbar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+  .brand-kicker { display: flex; align-items: center; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); display: inline-block; }
+  h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .subline { margin-top: 4px; font-size: 12.5px; color: var(--text-dim); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .seg-group { display: inline-flex; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; }
+  .seg-btn { border: 0; background: transparent; color: var(--text-dim); font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer; transition: all .15s; }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active { background: var(--accent); color: #06131f; font-weight: 700; }
+
+  .action-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--accent); background: var(--accent); color: #06131f; font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 8px; cursor: pointer; transition: opacity .15s, transform .1s; white-space: nowrap; }
+  .action-btn:hover { opacity: 0.92; text-decoration: none; }
+  .action-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .action-btn.secondary { background: var(--bg-card); color: var(--text); border-color: var(--border); font-weight: 600; }
+  .action-btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .spin { display: inline-block; animation: spin 0.9s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* Pills */
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .pill-ok { background: var(--pill-ok-bg); color: var(--pill-ok-fg); }
+  .pill-cool { background: var(--pill-cool-bg); color: var(--pill-cool-fg); }
+  .pill-neutral { background: var(--pill-neutral-bg); color: var(--pill-neutral-fg); }
+  .pill-warn { background: var(--pill-warn-bg); color: var(--pill-warn-fg); }
+  .pill-alert { background: var(--pill-alert-bg); color: var(--pill-alert-fg); }
+
+  /* KPI Strip */
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); }
+  .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .kpi-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); font-weight: 700; }
+  .kpi-val { font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 11.5px; color: var(--text-dim); margin-top: 3px; }
+
+  /* Tabs */
+  .tab-bar { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .tab-btn { border: 1px solid var(--border); background: var(--bg-card); color: var(--text-dim); font-size: 12.5px; font-weight: 600; padding: 8px 13px; border-radius: 9px; cursor: pointer; white-space: nowrap; transition: all .15s; }
+  .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #06131f; font-weight: 700; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Layout Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .grid-2-1 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 1040px) { .grid-2, .grid-3, .grid-2-1 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; box-shadow: var(--shadow); min-width: 0; margin-bottom: 14px; }
+  .grid-2 .card, .grid-3 .card, .grid-2-1 .card { margin-bottom: 0; }
+  .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+  .card-title { font-size: 14.5px; font-weight: 700; margin: 0; }
+  .card-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .subcard { background: var(--bg-card-2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 11px 12px; }
+
+  /* Charts */
+  .chart-wrap { position: relative; width: 100%; height: 270px; }
+  .chart-wrap.tall { height: 310px; }
+  .chart-wrap.sm { height: 220px; }
+  .chart-svg { width: 100%; height: 100%; display: block; }
+  .chart-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--text-dim); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-soft); }
+  .leg-items { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-swatch { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+
+  .tooltip { position: fixed; pointer-events: none; z-index: 200; background: var(--tooltip-bg); color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; font-size: 11.5px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); display: none; min-width: 170px; }
+  .tooltip .tt-date { font-weight: 700; color: #38bdf8; margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .tooltip .tt-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* Progress Bars & Meters */
+  .bar-row { margin-bottom: 9px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; margin-bottom: 3px; }
+  .bar-track { height: 7px; border-radius: 999px; background: var(--border-soft); overflow: hidden; position: relative; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); padding: 8px 9px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--accent); }
+  td { padding: 8px 9px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: rgba(56, 189, 248, 0.04); }
+
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--emerald); }
+  .neg { color: var(--rose); }
+  .warn { color: var(--amber); }
+  .muted { color: var(--text-dim); }
+
+  /* Sliders & Controls */
+  .sim-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+  @media (max-width: 720px) { .sim-grid { grid-template-columns: 1fr; } }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  /* Strategist cards */
+  .strat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; }
+  .strat-list { margin: 0; padding-left: 17px; font-size: 12px; color: var(--text-dim); }
+  .strat-list li { margin-bottom: 3px; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+  /* Modals */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(4, 8, 16, 0.72); z-index: 300; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .modal-title { font-size: 15px; font-weight: 800; }
+  .modal-close { border: 1px solid var(--border); background: transparent; color: var(--text-dim); border-radius: 7px; font-size: 18px; line-height: 1; padding: 3px 9px; cursor: pointer; }
+  .modal-close:hover { color: var(--text); border-color: var(--accent); }
+  .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .refresh-box { background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .refresh-box-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+  .refresh-desc { font-size: 12px; color: var(--text-dim); }
+  .field-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .text-input { flex: 1; min-width: 180px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; font-size: 12.5px; }
+  .check-row { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-dim); cursor: pointer; }
+  .pat-details summary { font-size: 12px; color: var(--accent); cursor: pointer; font-weight: 600; margin-bottom: 6px; }
+  .status-log { display: none; font-size: 12px; padding: 9px 11px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--text); }
+  .status-log.visible { display: block; }
+  .desk-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 600px) { .desk-fields { grid-template-columns: 1fr; } }
+  .desk-field label { display: block; font-size: 11px; color: var(--text-dim); margin-bottom: 3px; font-weight: 600; }
+  .desk-field input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px; font-size: 12.5px; }
+
+  /* Toast & Footer */
+  .toast { position: fixed; bottom: 18px; right: 18px; z-index: 400; background: var(--bg-card); border: 1px solid var(--emerald); color: var(--text); padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow); display: none; max-width: 420px; }
+  .toast.error { border-color: var(--rose); }
+  .toast.show { display: block; }
+  .footer { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HEADER -->
+  <header class="topbar">
+    <div>
+      <div class="brand-kicker">
+        <span class="live-dot"></span>
+        <span>Institutional Positioning Monitor &middot; 7 Wall Street Frameworks</span>
+        <span class="pill pill-neutral" id="hdrRegimePill">—</span>
+      </div>
+      <h1>US Equities Market Positioning Dashboard</h1>
+      <div class="subline" id="hdrSubline">Loading live CFTC TFF &amp; market feeds...</div>
+    </div>
+    <div class="toolbar">
+      <div class="seg-group" id="tfGroup" aria-label="Timeframe">
+        <button class="seg-btn" data-tf="3M">3M</button>
+        <button class="seg-btn active" data-tf="1Y">1Y</button>
+        <button class="seg-btn" data-tf="3Y">3Y</button>
+        <button class="seg-btn" data-tf="5Y">5Y</button>
+      </div>
+      <button class="action-btn" id="refreshOpenBtn"><span id="refreshBtnIcon">&#8635;</span> Refresh Data</button>
+      <button class="action-btn secondary" id="deskModalOpenBtn">&#9998; Log Desk Update</button>
+      <button class="action-btn secondary" id="exportCsvBtn">&#8681; CSV</button>
+      <button class="action-btn secondary" id="themeToggleBtn" title="Toggle Dark/Light theme">&#9728; Light</button>
+    </div>
+  </header>
+
+  <!-- KPI STRIP -->
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <!-- TAB BAR -->
+  <nav class="tab-bar" id="tabBar" role="tablist">
+    <button class="tab-btn active" data-tab="overview">Overview &amp; Composite</button>
+    <button class="tab-btn" data-tab="systematic">Systematic, CTA &amp; Plumbing</button>
+    <button class="tab-btn" data-tab="ubs">UBS Internals (Cheong)</button>
+    <button class="tab-btn" data-tab="cftc">CFTC Futures (Slow vs Fast)</button>
+    <button class="tab-btn" data-tab="retail">Retail &amp; Flows (Vanda / Citadel)</button>
+    <button class="tab-btn" data-tab="sectors">Sector Crowding (GS / MS PB)</button>
+    <button class="tab-btn" data-tab="strategists">7-House Methodology Matrix</button>
+  </nav>
+
+  <!-- TAB 1: OVERVIEW & COMPOSITE -->
+  <section class="tab-panel active" id="tab-overview">
+    <div class="grid-2-1">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Composite US Equity Positioning vs. S&amp;P 500</h2>
+            <div class="card-sub">Deutsche Bank-style standardized composite: 50% Systematic (CTA, Vol-Control, Vol Term) + 50% Discretionary (CFTC, Retail, Credit)</div>
+          </div>
+          <div class="seg-group" id="compModeGroup">
+            <button class="seg-btn active" data-mode="score">Score (0–100)</button>
+            <button class="seg-btn" data-mode="split">Sys vs Disc (Z)</button>
+          </div>
+        </div>
+        <div class="chart-wrap tall" id="chartComposite"></div>
+        <div class="chart-legend" id="legendComposite"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">8-Pillar Live Z-Score Decomposition</h2>
+            <div class="card-sub">Rolling 3-year standardized positioning by cohort</div>
+          </div>
+          <span class="pill pill-cool" id="splitBadge">—</span>
+        </div>
+        <div id="pillarZBars"></div>
+        <div class="subcard" style="margin-top:12px;font-size:12px;" id="regimeInsightBox"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">10-Pillar Live Positioning Scorecard</h2>
+            <div class="card-sub">Exact metrics compiled into the weekly email digest &amp; GitHub Actions summary</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pillar</th>
+                <th>Indicator &amp; Context</th>
+                <th class="num">Latest</th>
+                <th>Regime</th>
+              </tr>
+            </thead>
+            <tbody id="scorecardBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Wall Street Desk Consensus Tracker</h2>
+            <div class="card-sub">Latest reported street prints + live UBS 4M Recovery Score (editable via Log Desk Update)</div>
+          </div>
+          <button class="action-btn secondary" style="padding:4px 9px;font-size:11px;" id="deskEditQuickBtn">Edit Prints</button>
+        </div>
+        <div id="deskBars"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SYSTEMATIC, CTA & PLUMBING -->
+  <section class="tab-panel" id="tab-systematic">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">10% Volatility-Control Equity Allocation vs. SPX RV20 / RV60</h2>
+            <div class="card-sub">Citadel / DB / MS style target-volatility sleeve: alloc = clamp(10% / max(RV20, RV60), 15%, 150%)</div>
+          </div>
+          <span class="pill pill-cool" id="badgeVolCtrl">—</span>
+        </div>
+        <div class="chart-wrap" id="chartVolCtrl"></div>
+        <div class="chart-legend">
+          <div class="leg-items">
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>10% Vol-Control Alloc (%)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--rose)"></span>20D Realized Vol (%)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--amber)"></span>60D Realized Vol (%)</span>
+          </div>
+          <span>High vol forces mechanical de-leveraging</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Multi-Horizon CTA Trend Signal &amp; Live Pivot Ladder</h2>
+            <div class="card-sub">Vol-scaled SPX trend across 20D, 50D, 100D EMAs &amp; 200D SMA (-100% Max Short to +100% Max Long)</div>
+          </div>
+          <span class="pill pill-warn" id="badgeCta">—</span>
+        </div>
+        <div class="chart-wrap" id="chartCta"></div>
+        <div class="chart-legend">
+          <div class="leg-items">
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--violet)"></span>CTA Trend Signal (%)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--text-muted)"></span>S&amp;P 500 (Right)</span>
+          </div>
+          <span id="ctaPivotSummary">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Interactive 20D Vol-Control Roll-Off Simulator</h2>
+            <div class="card-sub">Simulate how upcoming quiet vs. volatile SPX sessions change 20D RV and unlock mechanical vol-control buying</div>
+          </div>
+        </div>
+        <div class="sim-grid">
+          <div class="subcard">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:700;">SIMULATED DAILY |MOVE| (%)</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;">
+              <input type="range" id="simDailyMove" min="0.2" max="2.5" step="0.1" value="0.6">
+              <span class="mono" style="margin-left:8px;font-weight:700;" id="simDailyMoveVal">0.6%</span>
+            </div>
+          </div>
+          <div class="subcard">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:700;">TRADING DAYS FORWARD</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;">
+              <input type="range" id="simHorizon" min="1" max="20" step="1" value="10">
+              <span class="mono" style="margin-left:8px;font-weight:700;" id="simHorizonVal">10d</span>
+            </div>
+          </div>
+          <div class="subcard">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:700;">VOL-TARGET AUM ($B)</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;">
+              <input type="range" id="simAum" min="150" max="500" step="25" value="350">
+              <span class="mono" style="margin-left:8px;font-weight:700;" id="simAumVal">$350B</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid-3" id="simOutputs" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">CTA &amp; Systematic Pivot Levels + Scenario Flow Grid</h2>
+            <div class="card-sub">Live SPX &amp; NDX technical triggers alongside Citadel/GS-style asymmetric flow estimates</div>
+          </div>
+          <div class="seg-group" id="ctaHorizonGroup">
+            <button class="seg-btn active" data-h="1w">1-Week</button>
+            <button class="seg-btn" data-h="1m">1-Month</button>
+          </div>
+        </div>
+        <div id="pivotTableWrap" style="margin-bottom:10px;"></div>
+        <div id="ctaFlowGrid"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Options Volatility Term Structure (VIX / VIX3M) &amp; IV&minus;RV20 Spread</h2>
+          <div class="card-sub">Backwardation (VIX &gt; VIX3M, ratio &gt; 1.0) signals acute hedging demand &amp; short-gamma dealer stress</div>
+        </div>
+        <span class="pill pill-neutral" id="badgeVixTerm">—</span>
+      </div>
+      <div class="chart-wrap sm" id="chartVixTerm"></div>
+      <div class="chart-legend">
+        <div class="leg-items">
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--rose)"></span>VIX Spot</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>VIX3M (3-Month)</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--amber)"></span>SPX 20D RV</span>
+        </div>
+        <span id="vixSkewFooter">—</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: UBS INTERNALS (REBECCA CHEONG) -->
+  <section class="tab-panel" id="tab-ubs">
+    <div class="grid-2-1">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">UBS-Style 2M &amp; 4M Intraday Recovery Score Proxy vs. S&amp;P 500</h2>
+            <div class="card-sub">Live SPX OHLC rolling 42D &amp; 84D dip-buying vs. rally-fading impulse &mdash; separates organic discretionary conviction from hollow short-covering</div>
+          </div>
+          <span class="pill pill-alert" id="badgeUbsIrs">—</span>
+        </div>
+        <div class="chart-wrap tall" id="chartUbsIrs"></div>
+        <div class="chart-legend">
+          <div class="leg-items">
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>4M Score (Structural, 84D)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--amber)"></span>2M Score (Fast, 42D)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--text-muted)"></span>S&amp;P 500 (Right)</span>
+          </div>
+          <span>Bullish &gt; +25% &middot; Neutral 0&ndash;15% &middot; Bearish &lt; 0% (Sell Rallies)</span>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <h2 class="card-title">Rebecca Cheong&rsquo;s Tactical Stress Monitors</h2>
+            <div class="card-sub">Live market-internal triggers from UBS Market Internal Insight</div>
+          </div>
+
+          <div class="subcard">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:12.5px;">CTA Trigger: Simultaneous Death Cross</strong>
+              <span class="pill pill-alert" id="ubsDcBadge">—</span>
+            </div>
+            <div id="ubsDcBars"></div>
+            <div style="font-size:11.5px;color:var(--text-dim);margin-top:6px;" id="ubsDcNote"></div>
+          </div>
+
+          <div class="subcard">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:12.5px;">Risk Parity Equity / Bond Vol Ratio</strong>
+              <span class="mono warn" style="font-weight:800;font-size:13px;" id="ubsRpRatio">—</span>
+            </div>
+            <div class="mono" style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-dim);margin-bottom:5px;" id="ubsRpVols"></div>
+            <div style="font-size:11.5px;color:var(--text-dim);">Elevated SPX realized volatility relative to Treasuries (TLT) pressures Risk Parity &amp; multi-asset equity weights until large daily swings roll off.</div>
+          </div>
+
+          <div class="subcard">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:12.5px;">Last 20D Intraday Tape Character</strong>
+              <span class="mono" style="font-size:12px;font-weight:700;" id="ubsTapeRatio">—</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-dim);">Counts sessions closing strongly off intraday lows (dip-buys) vs. fading intraday highs (rally-fades).</div>
+          </div>
+        </div>
+
+        <div class="subcard" style="border-color:var(--accent);">
+          <div style="font-size:12px;font-weight:700;margin-bottom:3px;">UBS Market Internal Insight Framework</div>
+          <div style="font-size:11.5px;color:var(--text-dim);">
+            Cheong&rsquo;s framework watches for divergence between rapid short-covering rallies (UBXXSHRT) and weak 2M/4M Intraday Recovery Scores, alongside Retail Market Maker (RMM) flows, foreign-listed US ETF flows (8&times; multiplier), and pension/TDF quarter-end rebalancing cliffs.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3" id="ubsScorecardGrid"></div>
+  </section>
+
+  <!-- TAB 4: CFTC FUTURES -->
+  <section class="tab-panel" id="tab-cftc">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">CFTC Traders in Financial Futures (TFF) &mdash; Slow Money vs. Fast Money</h2>
+          <div class="card-sub">Live weekly CFTC public API (Net Positions as % of Open Interest, 10Y &amp; 1Y percentiles). Captures the institutional Asset Manager vs. Hedge Fund divergence.</div>
+        </div>
+        <div class="seg-group" id="cftcContractGroup">
+          <button class="seg-btn active" data-c="ES">E-Mini S&amp;P (ES)</button>
+          <button class="seg-btn" data-c="NQ">Nasdaq-100 (NQ)</button>
+          <button class="seg-btn" data-c="RTY">Russell 2000 (RTY)</button>
+          <button class="seg-btn" data-c="VIX">VIX Futures</button>
+        </div>
+      </div>
+      <div class="chart-wrap tall" id="chartCftc"></div>
+      <div class="chart-legend">
+        <div class="leg-items">
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>Asset Managers / Slow Money (% OI)</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--rose)"></span>Leveraged Funds / Hedge Funds (% OI)</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--emerald)"></span>Non-Reportables / Small Spec (% OI)</span>
+        </div>
+        <span id="cftcChartNote">—</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Cross-Contract CFTC Positioning Table (10Y Percentiles &amp; 5Y Z-Scores)</h2>
+          <div class="card-sub" id="cftcTableSub">Latest CFTC Tuesday report</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Contract</th>
+              <th class="num">Open Interest</th>
+              <th class="num">Asset Mgr % OI</th>
+              <th class="num">AM 1W Chg</th>
+              <th class="num">AM 10Y Pct</th>
+              <th class="num">Lev Funds % OI</th>
+              <th class="num">LM 1W Chg</th>
+              <th class="num">LM 10Y Pct</th>
+              <th class="num">Small Spec % OI</th>
+            </tr>
+          </thead>
+          <tbody id="cftcTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: RETAIL & FLOWS -->
+  <section class="tab-panel" id="tab-retail">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">3x Leveraged ETF Retail Speculation Proxy (10D MA Bull Share %)</h2>
+            <div class="card-sub">Live dollar-volume ratio: (TQQQ + SOXL) / (TQQQ + SQQQ + SOXL + SOXS) &mdash; public daily proxy for VandaTrack &amp; Citadel retail momentum</div>
+          </div>
+          <span class="pill pill-cool" id="badgeRetail">—</span>
+        </div>
+        <div class="chart-wrap" id="chartRetail"></div>
+        <div class="chart-legend">
+          <div class="leg-items">
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--emerald)"></span>3x Bull ETF Share (10D MA %)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--text-muted)"></span>S&amp;P 500 (Right)</span>
+          </div>
+          <span>&gt;75% = Speculative Euphoria &middot; &lt;55% = Retail Capitulation</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Market Breadth (RSP / SPY) &amp; High-Yield Credit Appetite</h2>
+            <div class="card-sub">Tracks equal-weight participation vs. mega-cap concentration (VandaTrack concentration risk &amp; BofA breadth component)</div>
+          </div>
+          <span class="pill pill-neutral" id="badgeBreadth">—</span>
+        </div>
+        <div class="chart-wrap" id="chartBreadth"></div>
+        <div class="chart-legend">
+          <div class="leg-items">
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--teal)"></span>RSP / SPY Ratio (&times;100)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--text-muted)"></span>S&amp;P 500 (Right)</span>
+          </div>
+          <span>Rising = Broad Participation &middot; Falling = Narrow Mega-Cap Leadership</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:6px;">VandaTrack Retail Lens</h3>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.55;">
+          Vanda Research monitors daily net retail purchases across single stocks, broad ETFs, and leveraged products, emphasizing <strong>concentration divergence</strong> (headline inflows vs. ex-top-2 AI names) and <strong>retail breadth</strong> (% of top-500 active stocks net bought).
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:6px;">Citadel Flow-of-Funds Lens</h3>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.55;">
+          Scott Rubner&rsquo;s framework combines market-maker retail cash &amp; options flow with mechanical calendar plumbing: <strong>corporate buyback open/blackout windows</strong>, dealer gamma flip zones, month-end pension rebalances, and passive 401(k)/retirement inflows.
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:6px;">BofA Contrarian Flow Lens</h3>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.55;">
+          Michael Hartnett &amp; Jill Carey Hall triangulate weekly EPFR equity/bond/MMF flows against the <strong>Bull &amp; Bear Indicator (0&ndash;10)</strong>, <strong>FMS Cash Rule</strong> (&lt;4.0% Sell / &gt;4.5% Buy), and client cohort splits (Institutions vs. Hedge Funds vs. Private Clients).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: SECTOR CROWDING -->
+  <section class="tab-panel" id="tab-sectors">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">11 GICS Sector Rotation, Relative Momentum &amp; Prime Brokerage Crowding Matrix</h2>
+          <div class="card-sub">Live SPDR sector ETF returns, 1M relative alpha vs. SPY, 20D realized vol &amp; 52W range position paired with GS / MS Prime Brokerage flow notes (click headers to sort)</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="ticker">Ticker</th>
+              <th class="sortable" data-sort="name">Sector</th>
+              <th class="num sortable" data-sort="price">Price</th>
+              <th class="num sortable" data-sort="r1w">1W %</th>
+              <th class="num sortable" data-sort="r1m">1M %</th>
+              <th class="num sortable" data-sort="r3m">3M %</th>
+              <th class="num sortable" data-sort="rel1m">Rel 1M vs SPY</th>
+              <th class="num sortable" data-sort="rv20">20D RV</th>
+              <th class="num sortable" data-sort="pos52">52W Range</th>
+              <th>GS / Desk Flow Note</th>
+              <th>Positioning Tag</th>
+            </tr>
+          </thead>
+          <tbody id="sectorTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 7: 7-HOUSE METHODOLOGY MATRIX -->
+  <section class="tab-panel" id="tab-strategists">
+    <div class="filter-bar" id="houseFilterBar"></div>
+    <div class="grid-2" id="strategistCards"></div>
+    <div class="card" style="margin-top:14px;">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Side-by-Side Institutional Methodology Comparison (All 7 Houses)</h2>
+          <div class="card-sub">How Wall Street strategists measure US equity positioning &mdash; and how each maps to live public proxies in this dashboard</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Institution &amp; Lead</th>
+              <th>Flagship Indicator(s)</th>
+              <th>Primary Data Edge</th>
+              <th>Key Trigger / Threshold</th>
+              <th>Cadence</th>
+              <th>Live Public Proxy</th>
+            </tr>
+          </thead>
+          <tbody id="methodTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <span id="footerLeft">Zero-dependency offline-capable dashboard &middot; Live CFTC TFF + Yahoo Finance feeds.</span>
+    <span>Institutional desk benchmarks editable via &ldquo;Log Desk Update&rdquo; or <code>data/desk_benchmarks.json</code>.</span>
+  </footer>
+</div>
+
+<!-- FLOATING CHART TOOLTIP -->
+<div class="tooltip" id="chartTooltip"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toastEl"></div>
+
+<!-- MODAL 1: REFRESH DATA (Matches us-recession-indicator-dashboard) -->
+<div class="modal-backdrop" id="refreshModal" role="dialog" aria-modal="true" aria-labelledby="refreshModalTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div class="modal-title" id="refreshModalTitle">&#8635; Manual On-Demand Data Refresh</div>
+      <button class="modal-close" id="refreshCloseBtn" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="refresh-box" id="localServerBox" style="display:none;border-color:var(--emerald);">
+        <div class="refresh-box-head">
+          <span>Local Live Pipeline Detected</span>
+          <span class="pill pill-ok">Ready</span>
+        </div>
+        <div class="refresh-desc">Connected to local <code>update_dashboard.py --serve</code>. Click below to fetch all live CFTC TFF + Yahoo Finance market series immediately and hot-reload charts in place.</div>
+        <div class="field-row">
+          <button class="action-btn" id="localRefreshBtn">&#8635; Run Local Live Refresh Now</button>
+        </div>
+      </div>
+
+      <div class="refresh-box">
+        <div class="refresh-box-head">
+          <span>Trigger Cloud Refresh (GitHub Actions)</span>
+          <span class="pill pill-neutral" id="ghRunBadge">Checking...</span>
+        </div>
+        <div class="refresh-desc">
+          Dispatches GitHub Actions to fetch all live CFTC TFF &amp; Yahoo Finance feeds, recompute CTA / Vol-Control / UBS Internals / Composite Positioning, update GitHub Pages, and hot-reload the fresh dataset straight into this view (~25&ndash;45s).
+        </div>
+        <div class="field-row">
+          <input type="text" class="text-input" id="refreshReason" placeholder="Optional note (e.g. Post-FOMC / OPEX / CFTC Friday release)">
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="refreshSendEmail">
+          <span>Also email the refreshed weekly positioning briefing after update</span>
+        </label>
+        <details class="pat-details" id="patDetails">
+          <summary id="patSummary">Configure GitHub Access Token (one-time browser setup)</summary>
+          <div class="refresh-desc" style="margin-bottom:8px;">
+            Create a fine-grained token at <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> scoped only to <code>us-equity-positioning-dashboard</code> with <b>Actions: Read and write</b>. Stored only in your browser&rsquo;s <code>localStorage</code>.
+          </div>
+          <div class="field-row">
+            <input type="password" class="text-input" id="ghPatInput" placeholder="github_pat_..." autocomplete="off">
+            <button class="action-btn secondary" id="savePatBtn" type="button">Save Token</button>
+            <button class="action-btn secondary" id="clearPatBtn" type="button">Clear</button>
+          </div>
+        </details>
+        <div class="field-row">
+          <button class="action-btn" id="triggerGhBtn">&#9889; Trigger Live Refresh Now</button>
+          <a class="action-btn secondary" id="openGhActionsLink" href="#" target="_blank" rel="noopener">Open GitHub Actions &#8599;</a>
+        </div>
+        <div class="status-log" id="refreshStatusLog"></div>
+      </div>
+
+      <div class="refresh-box">
+        <div class="refresh-box-head">
+          <span>Pull Latest Published Data (No Token Required)</span>
+          <span class="pill pill-cool" id="currentDataStamp">—</span>
+        </div>
+        <div class="refresh-desc">
+          Opened an emailed or saved offline copy, or already triggered GitHub Actions? Fetch the latest committed <code>positioning_data.json</code> from GitHub and update all KPIs &amp; charts in place.
+        </div>
+        <div class="field-row">
+          <button class="action-btn secondary" id="pullLatestBtn">&#8635; Pull Latest Published Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: LOG DESK UPDATE -->
+<div class="modal-backdrop" id="deskModal" role="dialog" aria-modal="true" aria-labelledby="deskModalTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div class="modal-title" id="deskModalTitle">&#9998; Log Weekly Street Desk Positioning Prints</div>
+      <button class="modal-close" id="deskCloseBtn" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="refresh-desc">
+        Override proprietary bank positioning prints (BofA Bull &amp; Bear, GS/MS Prime Leverage, Citadel CTA, VandaTrack) as weekly research notes arrive. Saved locally in your browser.
+      </div>
+      <div class="desk-fields" id="deskFieldsGrid"></div>
+      <div class="field-row" style="justify-content:space-between;margin-top:6px;">
+        <button class="action-btn secondary" id="deskResetBtn" type="button">Reset to Repo Defaults</button>
+        <button class="action-btn" id="deskSaveBtn" type="button">Save &amp; Update View</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let DATA = {"meta":{"title":"US Equities Market Positioning Monitor","generated_at_utc":"2026-12-12T21:45:26Z","generated_at_hkt":"2026-12-13 05:45 HKT","repo_owner":"msmwong","repo_name":"us-equity-positioning-dashboard","workflow_file":"weekly-update.yml","dashboard_url":"https://msmwong.github.io/us-equity-positioning-dashboard/","series_count":33,"transports":{"CFTC:ES":"urllib","CFTC:NQ":"urllib","CFTC:RTY":"urllib","CFTC:VIX":"curl/http1.1","YF:^GSPC":"urllib","YF:^NDX":"urllib","YF:^VIX":"urllib","YF:^VIX3M":"urllib","YF:^SKEW":"urllib","YF:SPY":"urllib","YF:RSP":"urllib","YF:TQQQ":"urllib","YF:SQQQ":"urllib","YF:SOXL":"urllib","YF:SOXS":"urllib","YF:HYG":"urllib","YF:LQD":"urllib","YF:TLT":"urllib","YF:^RUT":"urllib","YF:QQQ":"urllib","YF:IWM":"urllib","YF:XLK":"urllib","YF:XLC":"urllib","YF:XLF":"urllib","YF:XLP":"urllib","YF:XLV":"urllib","YF:XLI":"urllib","YF:XLE":"urllib","YF:XLY":"urllib","YF:XLU":"urllib","YF:XLRE":"urllib","YF:XLB":"urllib","YF:NVDA":"urllib"}},"summary":{"as_of":"2026-12-11","cftc_as_of":"2026-12-08","spx":7066.17,"spx_1d_pct":0.28,"spx_1w_pct":-3.16,"spx_dd_52w":-9.63,"spx_52w_hi":7818.93,"ndx":26312.85,"ndx_dd_52w":-15.73,"vix":23.25,"vix3m":24.22,"vix_ratio":0.96,"skew":140.9,"rv20":27.82,"rv60":21.18,"iv_rv_spread":-4.57,"vol_ctrl_alloc":35.9,"vol_ctrl_1w_ago":36.0,"vol_ctrl_pct5y":11.6,"cta_signal":-45.4,"cta_1w_ago":-21.1,"cta_pct5y":7.0,"retail_bull_share":65.48,"retail_bull_pct5y":38.3,"rsp_spy":30.05,"hyg_lqd":73.34,"comp_score":29.3,"comp_score_1w_chg":-3.7,"comp_z":-0.63,"sys_z":-1.69,"disc_z":0.44,"comp_pct5y":13.3,"regime":{"code":"underweight","label":"Underweight / Defensive","pill":"pill-cool"},"cta_pivots":{"spx_short_20d":7288.9,"spx_med_50d":7428.1,"spx_med_100d":7473.1,"spx_long_200d":7374.1,"ndx_short_20d":26954.7,"ndx_med_50d":27823.2,"ndx_long_200d":28198.0},"pillar_z":{"cta":-2.29,"vol_ctrl":-1.76,"vix_term":-0.99,"vix_carry":-0.07,"cftc_lm":2.36,"cftc_am":-0.01,"retail_lev":-1.37,"credit":0.38}},"ubs":{"as_of":"2026-12-11","irs_2m":-1.7,"irs_4m":-4.3,"irs_2m_1w_ago":2.1,"irs_4m_1w_ago":-4.0,"dip_buys_20d":7,"rally_fades_20d":7,"spx_dc":[7066.2,7509.7,7374.1,1.84,4.55],"ndx_dc":[26312.8,28306.0,28198.0,0.38,5.38],"tlt_rv20":12.1,"rp_vol_ratio":2.3,"irs_series":[["2021-12-06",4591.7,10.5,5.6],["2021-12-13",4669.0,15.0,4.5],["2021-12-20",4568.0,5.2,2.7],["2021-12-28",4786.4,11.5,5.0],["2022-01-04",4793.5,1.4,4.2],["2022-01-11",4713.1,2.3,6.7],["2022-01-19",4532.8,-0.6,5.4],["2022-01-26",4349.9,-4.8,3.1],["2022-02-02",4589.4,4.6,8.8],["2022-02-09",4587.2,3.9,9.5],["2022-02-16",4475.0,4.2,6.9],["2022-02-24",4288.7,-3.8,1.6],["2022-03-03",4363.5,0.5,2.0],["2022-03-10",4259.5,1.6,-0.7],["2022-03-17",4411.7,1.1,1.9],["2022-03-24",4520.2,11.5,5.3],["2022-03-31",4530.4,11.9,6.5],["2022-04-07",4500.2,14.3,6.9],["2022-04-14",4392.6,9.1,5.3],["2022-04-22",4271.8,6.6,3.0],["2022-04-29",4131.9,2.6,-0.4],["2022-05-06",4123.3,7.8,3.0],["2022-05-13",4023.9,5.1,0.9],["2022-05-20",3901.4,-3.8,3.5],["2022-05-27",4158.2,-1.2,8.9],["2022-06-06",4121.4,-2.0,5.3],["2022-06-13",3749.6,-4.7,1.5],["2022-06-21",3764.8,-5.4,1.9],["2022-06-28",3821.6,0.9,2.0],["2022-07-06",3845.1,2.1,3.7],["2022-07-13",3801.8,7.5,5.4],["2022-07-20",3959.9,11.3,4.8],["2022-07-27",4023.6,9.2,3.8],["2022-08-03",4155.2,8.5,4.7],["2022-08-10",4210.2,15.0,5.5],["2022-08-17",4274.0,23.3,8.6],["2022-08-24",4140.8,14.3,7.7],["2022-08-31",3955.0,11.3,6.8],["2022-09-08",4006.2,11.6,8.7],["2022-09-15",3901.4,10.4,9.1],["2022-09-22",3758.0,4.7,7.9],["2022-09-29",3640.5,-0.9,4.1],["2022-10-06",3744.5,-0.9,4.4],["2022-10-13",3669.9,-7.7,7.3],["2022-10-20",3665.8,-8.0,5.3],["2022-10-27",3807.3,-3.7,6.5],["2022-11-03",3719.9,-2.5,2.1],["2022-11-10",3956.4,-4.8,3.5],["2022-11-17",3946.6,-7.4,0.3],["2022-11-25",4026.1,2.9,1.5],["2022-12-02",4071.7,2.0,1.2],["2022-12-09",3934.4,1.7,-1.2],["2022-12-16",3852.4,0.4,-4.8],["2022-12-23",3844.8,-0.6,-2.3],["2023-01-03",3824.1,2.6,0.2],["2023-01-10",3919.2,3.7,-0.9],["2023-01-18",3928.9,5.6,0.2],["2023-01-25",4016.2,8.8,3.8],["2023-02-01",4119.2,10.5,7.5],["2023-02-08",4117.9,12.5,6.7],["2023-02-15",4147.6,17.4,10.7],["2023-02-23",4012.3,16.0,8.4],["2023-03-02",3981.4,13.6,6.4],["2023-03-09",3918.3,9.8,7.5],["2023-03-16",3960.3,7.8,7.4],["2023-03-23",3948.7,8.0,7.9],["2023-03-30",4050.8,8.9,9.1],["2023-04-06",4105.0,10.5,10.7],["2023-04-14",4137.6,10.2,11.6],["2023-04-21",4133.5,13.9,16.1],["2023-04-28",4169.5,17.4,14.9],["2023-05-05",4136.2,14.8,12.9],["2023-05-12",4124.1,17.2,12.0],["2023-05-19",4192.0,13.6,13.8],["2023-05-26",4205.5,13.9,9.2],["2023-06-05",4273.8,8.8,8.2],["2023-06-12",4338.9,9.8,10.9],["2023-06-20",4388.7,6.9,9.5],["2023-06-27",4378.4,9.2,9.8],["2023-07-05",4446.8,14.4,12.6],["2023-07-12",4472.2,15.6,16.5],["2023-07-19",4565.7,16.2,16.0],["2023-07-26",4566.8,16.1,13.8],["2023-08-02",4513.4,12.5,10.7],["2023-08-09",4467.7,10.2,8.2],["2023-08-16",4404.3,3.3,6.4],["2023-08-23",4436.0,5.7,5.4],["2023-08-30",4514.9,4.9,7.3],["2023-09-07",4451.1,-1.5,5.9],["2023-09-14",4505.1,-2.5,5.9],["2023-09-21",4330.0,-6.9,2.8],["2023-09-28",4299.7,-8.0,3.7],["2023-10-05",4258.2,-6.5,2.3],["2023-10-12",4349.6,-3.1,3.2],["2023-10-19",4278.0,-2.0,2.6],["2023-10-26",4137.2,-6.8,-0.9],["2023-11-02",4317.8,-0.1,-1.0],["2023-11-09",4347.4,0.6,-1.9],["2023-11-16",4508.2,4.8,0.6],["2023-11-24",4559.3,15.4,4.0],["2023-12-01",4594.6,17.5,4.5],["2023-12-08",4604.4,14.4,6.7],["2023-12-15",4719.2,19.9,11.9],["2023-12-22",4754.6,27.6,13.2],["2024-01-02",4742.8,30.4,11.8],["2024-01-09",4756.5,23.8,12.9],["2024-01-17",4739.2,23.6,14.4],["2024-01-24",4868.5,22.4,18.2],["2024-01-31",4845.6,24.0,18.6],["2024-02-07",4995.1,27.0,20.1],["2024-02-14",5000.6,21.0,21.2],["2024-02-22",5087.0,22.7,24.6],["2024-02-29",5096.3,19.4,26.5],["2024-03-07",5157.4,23.8,23.1],["2024-03-14",5150.5,19.4,22.0],["2024-03-21",5241.5,16.4,20.6],["2024-03-28",5254.4,11.2,18.0],["2024-04-05",5204.3,9.8,16.3],["2024-04-12",5123.4,4.5,13.9],["2024-04-19",4967.2,-4.5,7.3],["2024-04-26",5100.0,-1.6,8.2],["2024-05-03",5127.8,-4.1,8.6],["2024-05-10",5222.7,-0.6,9.8],["2024-05-17",5303.3,2.3,9.9],["2024-05-24",5304.7,7.3,9.1],["2024-06-03",5283.4,4.2,8.2],["2024-06-10",5360.8,10.5,7.9],["2024-06-17",5473.2,20.2,8.2],["2024-06-25",5469.3,20.5,7.9],["2024-07-02",5509.0,25.4,8.8],["2024-07-10",5633.9,24.4,12.5],["2024-07-17",5588.3,17.2,10.5],["2024-07-24",5427.1,11.7,8.1],["2024-07-31",5522.3,12.1,7.9],["2024-08-07",5199.5,3.1,6.5],["2024-08-14",5455.2,5.8,10.3],["2024-08-21",5620.9,8.6,15.6],["2024-08-28",5592.2,7.8,13.0],["2024-09-05",5503.4,-1.6,11.7],["2024-09-12",5595.8,4.0,12.5],["2024-09-19",5713.6,6.4,11.6],["2024-09-26",5745.4,12.8,11.5],["2024-10-03",5699.9,15.6,11.5],["2024-10-10",5780.0,18.5,10.6],["2024-10-17",5841.5,10.2,8.7],["2024-10-24",5809.9,13.4,9.8],["2024-10-31",5705.5,7.1,4.1],["2024-11-07",5973.1,11.4,5.7],["2024-11-14",5949.2,3.7,5.6],["2024-11-21",5948.7,6.0,9.9],["2024-11-29",6032.4,11.1,12.8],["2024-12-06",6090.3,10.9,14.2],["2024-12-13",6051.1,2.5,8.4],["2024-12-20",5930.9,-1.6,6.2],["2024-12-30",5906.9,5.3,8.2],["2025-01-07",5909.0,5.8,8.3],["2025-01-15",5949.9,6.0,6.3],["2025-01-23",6118.7,9.2,7.6],["2025-01-30",6071.2,7.0,9.2],["2025-02-06",6083.6,7.3,9.8],["2025-02-13",6115.1,15.0,10.0],["2025-02-21",6013.1,20.1,10.5],["2025-02-28",5954.5,13.3,9.0],["2025-03-07",5770.2,13.8,11.9],["2025-03-14",5638.9,13.4,8.5],["2025-03-21",5667.6,13.2,11.4],["2025-03-28",5580.9,6.6,7.1],["2025-04-04",5074.1,4.9,5.8],["2025-04-11",5363.4,3.3,7.3],["2025-04-21",5158.2,-7.0,6.7],["2025-04-28",5528.8,2.8,9.7],["2025-05-05",5650.4,6.2,10.4],["2025-05-12",5844.2,8.5,11.0],["2025-05-19",5963.6,14.8,14.2],["2025-05-27",5921.5,13.5,13.1],["2025-06-03",5970.4,13.9,13.0],["2025-06-10",6038.8,16.8,10.5],["2025-06-17",5982.7,17.0,7.4],["2025-06-25",6092.2,16.3,7.9],["2025-07-02",6227.4,18.7,12.4],["2025-07-10",6280.5,21.0,13.9],["2025-07-17",6297.4,19.9,15.1],["2025-07-24",6363.4,17.2,13.4],["2025-07-31",6339.4,12.3,12.9],["2025-08-07",6340.0,11.6,13.8],["2025-08-14",6468.5,14.5,15.1],["2025-08-21",6370.2,13.3,14.9],["2025-08-28",6501.9,13.6,14.8],["2025-09-05",6481.5,13.3,16.1],["2025-09-12",6584.3,11.9,15.4],["2025-09-19",6664.4,11.6,13.0],["2025-09-26",6643.7,13.0,14.3],["2025-10-03",6715.8,18.3,14.1],["2025-10-10",6552.5,13.1,13.4],["2025-10-17",6664.0,16.1,15.0],["2025-10-24",6791.7,17.2,14.9],["2025-10-31",6840.2,11.6,11.1],["2025-11-07",6728.8,8.3,9.4],["2025-11-14",6734.1,9.2,9.7],["2025-11-21",6603.0,5.8,7.3],["2025-12-01",6812.6,5.6,12.9],["2025-12-08",6846.5,5.6,11.4],["2025-12-15",6816.5,6.3,10.6],["2025-12-22",6878.5,5.8,10.4],["2025-12-30",6896.2,4.0,10.6],["2026-01-07",6920.9,5.9,7.4],["2026-01-14",6926.6,7.1,8.1],["2026-01-22",6913.4,5.8,5.3],["2026-01-29",6969.0,5.3,6.5],["2026-02-05",6798.4,1.3,4.5],["2026-02-12",6832.8,-0.9,4.4],["2026-02-20",6909.5,7.9,4.8],["2026-02-27",6878.9,4.5,4.7],["2026-03-06",6740.0,11.4,8.1],["2026-03-13",6632.2,4.2,6.1],["2026-03-20",6506.5,4.5,4.5],["2026-03-27",6368.9,-4.1,1.8],["2026-04-06",6611.8,-1.3,1.9],["2026-04-13",6886.2,4.2,4.8],["2026-04-20",7109.1,12.1,7.4],["2026-04-27",7173.9,12.1,8.1],["2026-05-04",7200.8,7.7,9.6],["2026-05-11",7412.8,12.6,11.8],["2026-05-18",7403.0,22.2,12.3],["2026-05-26",7519.1,26.2,14.0],["2026-06-02",7609.8,33.2,14.8],["2026-06-09",7386.6,21.8,12.4],["2026-06-16",7511.4,15.5,13.8],["2026-06-24",7358.2,9.4,10.8],["2026-07-01",7483.2,6.5,9.4],["2026-07-09",7543.6,10.9,9.6],["2026-07-16",7533.8,5.1,12.6],["2026-07-23",7408.3,2.6,14.3],["2026-07-30",7437.6,-0.2,16.6],["2026-08-06",7710.0,2.7,14.4],["2026-08-13",7799.0,3.2,11.3],["2026-08-20",7641.2,-1.9,5.8],["2026-08-27",7731.0,-0.0,3.5],["2026-08-28",7711.8,-3.2,2.5],["2026-08-31",7686.1,-3.0,1.7],["2026-09-01",7631.5,-3.3,2.3],["2026-09-02",7666.6,-3.3,3.2],["2026-09-03",7747.7,-1.1,3.7],["2026-09-04",7718.6,-3.6,1.9],["2026-09-08",7673.5,-7.6,1.6],["2026-09-09",7636.4,-10.3,0.0],["2026-09-10",7591.7,-9.3,-0.7],["2026-09-11",7657.0,-9.5,-1.1],["2026-09-14",7620.0,-10.3,-1.7],["2026-09-15",7585.7,-11.0,-3.0],["2026-09-16",7551.8,-11.6,-2.6],["2026-09-17",7637.8,-8.8,-2.3],["2026-09-18",7650.5,-9.3,-1.4],["2026-09-21",7764.7,-7.2,-1.6],["2026-09-22",7764.6,-7.6,-2.5],["2026-09-23",7706.0,-8.7,-3.0],["2026-09-24",7704.1,-6.3,-2.5],["2026-09-25",7743.4,-5.7,-1.8],["2026-09-28",7683.7,-4.8,-3.4],["2026-09-29",7670.8,-7.4,-3.8],["2026-09-30",7651.5,-10.4,-5.2],["2026-10-01",7666.5,-11.8,-5.3],["2026-10-02",7722.7,-13.8,-4.4],["2026-10-05",7774.0,-10.7,-4.7],["2026-10-06",7818.9,-10.1,-3.7],["2026-10-07",7801.8,-10.4,-2.3],["2026-10-08",7765.4,-10.1,-2.5],["2026-10-09",7811.5,-7.2,-0.8],["2026-10-12",7807.2,-6.7,-1.9],["2026-10-13",7805.5,-6.9,-1.9],["2026-10-14",7718.9,-6.9,-2.9],["2026-10-15",7744.1,-2.8,-1.1],["2026-10-16",7659.4,-2.9,-0.9],["2026-10-19",7690.7,-3.1,-2.1],["2026-10-20",7712.6,-0.4,-1.2],["2026-10-21",7757.2,0.8,-0.2],["2026-10-22",7663.4,0.5,-0.1],["2026-10-23",7623.7,-1.3,-0.2],["2026-10-26",7676.8,-0.8,-0.1],["2026-10-27",7722.6,-0.9,-0.5],["2026-10-28",7744.0,1.0,-1.1],["2026-10-29",7720.4,2.0,-0.5],["2026-10-30",7580.1,1.9,-0.7],["2026-11-02",7541.4,-1.2,-2.3],["2026-11-03",7568.9,-2.9,-2.0],["2026-11-04",7688.6,-0.5,-2.1],["2026-11-05",7353.7,-0.9,-4.2],["2026-11-06",7376.9,-1.0,-5.6],["2026-11-09",7549.9,1.2,-4.0],["2026-11-10",7520.9,1.4,-4.0],["2026-11-11",7619.4,2.0,-4.1],["2026-11-12",7592.4,3.3,-3.8],["2026-11-13",7561.7,3.7,-3.9],["2026-11-16",7416.6,1.0,-3.9],["2026-11-17",7340.5,-0.7,-5.0],["2026-11-18",7323.6,-2.9,-5.0],["2026-11-19",7175.8,-4.4,-6.0],["2026-11-20",6910.4,-4.5,-6.6],["2026-11-23",7237.2,-5.5,-5.9],["2026-11-24",7201.1,-6.1,-5.9],["2026-11-25",7182.8,-3.2,-4.0],["2026-11-27",7297.5,-0.6,-4.0],["2026-11-30",7344.7,1.8,-4.3],["2026-12-01",7404.2,2.5,-4.6],["2026-12-02",7401.3,2.8,-5.5],["2026-12-03",7406.0,3.1,-3.8],["2026-12-04",7297.1,2.1,-4.0],["2026-12-07",7222.5,-0.2,-5.3],["2026-12-08",7257.1,1.2,-4.5],["2026-12-09",7258.1,0.7,-3.2],["2026-12-10",7046.6,-0.8,-3.8],["2026-12-11",7066.2,-1.7,-4.3]]},"cftc_summary":{"ES":{"date":"2026-12-08","oi":2156509,"am_net":929881,"am_pct":43.12,"am_1w_chg":-1.37,"am_z5y":0.56,"am_pct10y":80.2,"am_pct1y":13.5,"lm_net":-228878,"lm_pct":-10.61,"lm_1w_chg":1.25,"lm_z5y":0.84,"lm_pct10y":46.8,"lm_pct1y":100.0,"nr_net":140277,"nr_pct":6.5,"nr_pct10y":93.2},"NQ":{"date":"2026-12-08","oi":293296,"am_net":81644,"am_pct":27.84,"am_1w_chg":1.37,"am_z5y":0.71,"am_pct10y":87.1,"am_pct1y":71.2,"lm_net":-830,"lm_pct":-0.28,"lm_1w_chg":5.52,"lm_z5y":1.48,"lm_pct10y":78.4,"lm_pct1y":92.3,"nr_net":19796,"nr_pct":6.75,"nr_pct10y":96.4},"RTY":{"date":"2026-12-08","oi":446281,"am_net":14542,"am_pct":3.26,"am_1w_chg":-0.18,"am_z5y":-0.12,"am_pct10y":36.2,"am_pct1y":34.6,"lm_net":-30029,"lm_pct":-6.73,"lm_1w_chg":0.16,"lm_z5y":0.71,"lm_pct10y":63.0,"lm_pct1y":88.5,"nr_net":7616,"nr_pct":1.71,"nr_pct10y":72.9},"VIX":{"date":"2026-12-08","oi":313638,"am_net":36855,"am_pct":11.75,"am_1w_chg":-5.9,"am_z5y":1.19,"am_pct10y":70.4,"am_pct1y":96.2,"lm_net":-23489,"lm_pct":-7.49,"lm_1w_chg":3.69,"lm_z5y":0.36,"lm_pct10y":78.0,"lm_pct1y":46.2,"nr_net":-5442,"nr_pct":-1.74,"nr_pct10y":27.0}},"cftc_weekly":{"ES":[["2021-11-16",31.6,-1.8,1.6],["2021-12-07",25.8,0.7,0.7],["2021-12-28",32.2,-4.2,1.5],["2022-01-18",31.3,-0.6,2.7],["2022-02-08",25.1,2.6,1.0],["2022-03-01",19.4,-1.0,-0.3],["2022-03-22",24.4,-12.8,-0.1],["2022-04-12",22.2,-4.7,0.1],["2022-05-03",16.6,-3.8,0.3],["2022-05-24",12.9,-6.5,-0.9],["2022-06-14",7.8,-6.6,-0.2],["2022-07-05",8.9,-13.8,-1.6],["2022-07-26",12.7,-19.6,-2.3],["2022-08-16",16.0,-25.5,-2.8],["2022-09-06",11.7,-19.6,-2.7],["2022-09-27",9.8,-12.8,-3.7],["2022-10-18",9.6,-17.7,-1.5],["2022-11-08",13.9,-16.9,-0.9],["2022-11-29",20.8,-18.1,0.1],["2022-12-20",22.4,-11.0,-0.1],["2023-01-10",22.8,-15.5,0.5],["2023-01-31",27.8,-19.2,-0.6],["2023-02-21",26.3,-17.1,-0.3],["2023-03-14",19.3,-9.9,-2.5],["2023-04-04",22.1,-25.5,1.8],["2023-04-25",25.8,-21.0,-1.0],["2023-05-16",26.6,-21.7,-1.2],["2023-06-06",26.6,-23.0,-0.2],["2023-06-27",34.5,-14.4,0.2],["2023-07-18",35.9,-16.9,1.2],["2023-08-08",34.9,-14.7,0.9],["2023-08-29",33.3,-15.6,0.8],["2023-09-19",41.2,-15.3,0.7],["2023-10-10",32.2,-13.7,1.2],["2023-10-31",27.8,-10.6,1.4],["2023-11-21",33.9,-13.9,2.1],["2023-12-12",30.9,-13.7,1.6],["2024-01-02",43.0,-17.6,3.9],["2024-01-23",40.2,-17.3,3.5],["2024-02-13",40.1,-16.2,2.7],["2024-03-05",38.6,-17.1,3.5],["2024-03-26",45.1,-21.6,4.5],["2024-04-16",41.1,-9.6,5.3],["2024-05-07",42.5,-12.8,5.2],["2024-05-28",44.7,-15.6,5.0],["2024-06-18",37.3,-14.3,4.0],["2024-07-09",47.7,-15.9,4.8],["2024-07-30",46.3,-11.9,5.5],["2024-08-20",47.2,-17.1,4.3],["2024-09-10",45.5,-11.7,3.5],["2024-10-01",50.5,-14.4,4.2],["2024-10-22",48.9,-13.6,4.3],["2024-11-12",48.4,-12.3,6.1],["2024-12-03",48.1,-15.8,6.5],["2024-12-24",50.0,-15.9,6.1],["2025-01-14",45.3,-14.6,5.7],["2025-02-04",44.7,-15.7,6.2],["2025-02-25",43.3,-15.8,6.6],["2025-03-18",32.5,-7.4,4.8],["2025-04-08",34.9,-11.4,1.7],["2025-04-29",38.9,-11.7,1.9],["2025-05-20",41.3,-14.1,2.1],["2025-06-10",37.1,-14.1,3.1],["2025-07-01",44.5,-16.2,4.4],["2025-07-22",44.5,-17.8,3.7],["2025-08-12",45.0,-19.6,3.7],["2025-09-02",43.1,-19.1,3.6],["2025-09-23",46.8,-23.1,4.3],["2025-10-14",47.8,-21.6,4.8],["2025-11-04",46.0,-20.7,5.0],["2025-11-25",43.7,-18.5,6.1],["2025-12-16",39.3,-15.8,5.3],["2026-01-06",49.4,-21.4,7.0],["2026-01-27",48.0,-22.5,6.7],["2026-02-17",49.7,-23.6,6.6],["2026-03-10",45.0,-17.5,3.9],["2026-03-31",47.0,-12.0,3.9],["2026-04-21",51.7,-21.0,4.7],["2026-05-12",51.3,-21.0,4.7],["2026-06-02",45.7,-23.3,5.2],["2026-06-23",50.1,-18.9,6.2],["2026-06-30",49.6,-18.3,6.4],["2026-07-07",49.3,-18.4,5.5],["2026-07-14",48.4,-18.8,6.8],["2026-07-21",47.9,-16.6,6.4],["2026-07-28",47.6,-15.0,5.7],["2026-08-04",44.3,-15.6,5.3],["2026-08-11",44.8,-13.2,6.2],["2026-08-18",46.4,-13.6,6.0],["2026-08-25",46.6,-15.4,6.5],["2026-09-01",45.6,-15.5,5.4],["2026-09-08",44.0,-16.5,6.1],["2026-09-15",37.0,-12.0,3.7],["2026-09-22",49.4,-19.9,5.5],["2026-09-29",47.7,-19.6,5.7],["2026-10-06",46.9,-21.5,5.7],["2026-10-13",47.4,-21.2,5.5],["2026-10-20",46.6,-19.2,5.6],["2026-10-27",47.2,-20.5,6.0],["2026-11-03",46.7,-18.7,6.2],["2026-11-10",45.3,-15.0,6.1],["2026-11-17",42.7,-11.2,6.1],["2026-11-24",42.1,-10.7,5.7],["2026-12-01",44.5,-11.9,6.0],["2026-12-08",43.1,-10.6,6.5]],"NQ":[["2021-11-16",15.4,-7.2,-1.5],["2021-12-07",13.4,-1.7,-0.3],["2021-12-28",17.6,-7.6,0.4],["2022-01-18",10.5,-0.9,-0.2],["2022-02-08",0.2,1.4,-4.8],["2022-03-01",1.0,3.6,-9.4],["2022-03-22",6.7,-18.5,-9.2],["2022-04-12",12.2,-12.3,-5.7],["2022-05-03",10.6,-2.2,-4.3],["2022-05-24",5.2,-5.7,-1.0],["2022-06-14",5.0,-6.4,-2.5],["2022-07-05",3.4,-6.1,-1.9],["2022-07-26",8.7,-13.8,-2.4],["2022-08-16",18.5,-22.6,-8.3],["2022-09-06",2.5,-12.2,-8.3],["2022-09-27",-3.8,-11.3,-8.7],["2022-10-18",-0.1,-4.8,-5.0],["2022-11-08",3.1,-12.5,-5.0],["2022-11-29",6.2,-12.0,-3.8],["2022-12-20",4.5,-3.3,-1.3],["2023-01-10",6.9,-4.8,-2.3],["2023-01-31",13.7,-10.2,-5.8],["2023-02-21",12.5,-13.0,-7.7],["2023-03-14",6.5,-2.0,-9.3],["2023-04-04",14.1,-19.1,2.5],["2023-04-25",16.6,-14.5,-3.5],["2023-05-16",18.6,-11.5,-4.7],["2023-06-06",23.5,-14.0,-3.7],["2023-06-27",25.2,-10.0,-2.3],["2023-07-18",26.9,-12.2,-2.1],["2023-08-08",24.7,-21.1,-1.0],["2023-08-29",23.9,-10.2,-2.0],["2023-09-19",28.9,-8.2,-0.5],["2023-10-10",22.0,-7.1,-0.3],["2023-10-31",17.6,-3.3,-0.1],["2023-11-21",32.6,-3.2,2.2],["2023-12-12",24.1,-12.1,0.8],["2024-01-02",32.6,-12.8,3.0],["2024-01-23",32.5,-12.6,1.8],["2024-02-13",33.7,-12.5,1.7],["2024-03-05",28.5,-19.5,3.3],["2024-03-26",32.7,-18.2,3.2],["2024-04-16",34.7,-18.9,3.7],["2024-05-07",34.2,-20.4,2.6],["2024-05-28",36.0,-17.9,4.1],["2024-06-18",22.8,-17.2,2.4],["2024-07-09",32.8,-18.2,4.0],["2024-07-30",28.1,-12.0,9.3],["2024-08-20",28.9,-22.8,4.4],["2024-09-10",22.4,-13.7,4.7],["2024-10-01",29.4,-21.8,4.7],["2024-10-22",28.2,-19.4,4.2],["2024-11-12",27.8,-17.5,5.0],["2024-12-03",27.0,-17.2,3.8],["2024-12-24",26.6,-18.0,5.8],["2025-01-14",25.8,-14.7,5.3],["2025-02-04",22.9,-18.8,4.6],["2025-02-25",20.5,-9.7,5.8],["2025-03-18",11.3,0.3,6.1],["2025-04-08",14.6,2.2,2.4],["2025-04-29",16.1,-10.7,-3.1],["2025-05-20",17.7,-18.9,-3.9],["2025-06-10",19.4,-14.8,-2.0],["2025-07-01",20.7,-5.9,4.2],["2025-07-22",24.1,-8.8,2.4],["2025-08-12",27.1,-5.4,2.1],["2025-09-02",26.8,-6.6,2.7],["2025-09-23",28.4,-9.5,1.4],["2025-10-14",29.9,-1.8,2.7],["2025-11-04",27.3,3.1,3.5],["2025-11-25",26.0,3.3,3.2],["2025-12-16",21.2,-1.8,4.5],["2026-01-06",29.6,-6.7,7.0],["2026-01-27",30.4,-6.5,5.1],["2026-02-17",27.1,-3.4,2.6],["2026-03-10",24.8,-9.7,-0.1],["2026-03-31",23.5,-15.1,0.5],["2026-04-21",31.5,-14.6,1.7],["2026-05-12",31.4,-18.1,1.3],["2026-06-02",25.1,-17.0,0.4],["2026-06-23",23.7,-19.3,3.2],["2026-06-30",24.2,-24.6,1.9],["2026-07-07",27.7,-19.3,3.4],["2026-07-14",26.0,-22.5,1.9],["2026-07-21",25.3,-26.0,2.6],["2026-07-28",26.0,-19.8,3.4],["2026-08-04",21.2,-25.8,-0.3],["2026-08-11",21.8,-31.5,7.7],["2026-08-18",22.9,-20.7,7.6],["2026-08-25",24.2,-13.7,9.0],["2026-09-01",23.9,-4.7,6.5],["2026-09-08",25.6,-10.8,6.8],["2026-09-15",20.5,-2.0,4.7],["2026-09-22",25.2,-10.7,3.4],["2026-09-29",25.8,-9.1,3.8],["2026-10-06",26.0,-6.8,3.6],["2026-10-13",26.9,-4.2,4.0],["2026-10-20",28.6,0.3,4.7],["2026-10-27",24.4,0.9,4.9],["2026-11-03",25.0,3.4,7.0],["2026-11-10",25.2,4.8,7.2],["2026-11-17",28.0,-3.7,9.0],["2026-11-24",27.3,-2.8,8.5],["2026-12-01",26.5,-5.8,7.9],["2026-12-08",27.8,-0.3,6.8]],"RTY":[["2021-11-16",18.8,-9.3,4.3],["2021-12-07",8.9,-7.4,3.1],["2021-12-28",10.4,-6.2,2.9],["2022-01-18",6.8,-6.1,2.1],["2022-02-08",-1.4,-8.3,0.4],["2022-03-01",-7.7,-9.3,-0.8],["2022-03-22",-6.9,-18.8,-0.3],["2022-04-12",-5.9,-16.9,-0.3],["2022-05-03",-19.3,-13.8,-0.5],["2022-05-24",-22.3,-13.4,-0.5],["2022-06-14",-18.8,-13.5,0.9],["2022-07-05",-19.1,-14.5,-0.8],["2022-07-26",-19.2,-11.4,-0.8],["2022-08-16",-5.9,-19.9,-0.4],["2022-09-06",-12.4,-13.6,-0.2],["2022-09-27",-17.3,-12.5,-0.2],["2022-10-18",-18.6,-8.3,1.0],["2022-11-08",-10.2,-6.6,0.7],["2022-11-29",-2.6,-10.3,1.0],["2022-12-20",-4.3,-9.1,0.4],["2023-01-10",-3.8,-9.8,0.8],["2023-01-31",5.3,-13.3,1.4],["2023-02-21",5.7,-12.0,1.3],["2023-03-14",-2.9,-8.5,-0.0],["2023-04-04",-3.6,-8.0,-1.0],["2023-04-25",-3.7,-5.7,-1.1],["2023-05-16",-3.4,-4.2,-1.2],["2023-06-06",4.0,-2.0,0.1],["2023-06-27",1.1,-1.6,0.8],["2023-07-18",8.1,-1.9,0.9],["2023-08-08",7.2,-3.6,0.2],["2023-08-29",6.5,-9.6,0.7],["2023-09-19",4.4,-9.1,0.7],["2023-10-10",-2.8,-4.1,-0.3],["2023-10-31",-3.8,1.7,-0.3],["2023-11-21",3.0,1.0,0.7],["2023-12-12",7.6,-4.6,1.2],["2024-01-02",16.2,-7.7,2.1],["2024-01-23",9.3,-2.0,2.3],["2024-02-13",11.0,-6.0,1.6],["2024-03-05",13.8,-4.9,2.0],["2024-03-26",16.1,-10.7,2.1],["2024-04-16",12.7,-18.5,0.9],["2024-05-07",10.9,-21.0,1.4],["2024-05-28",12.1,-23.5,1.5],["2024-06-18",7.2,-21.1,1.0],["2024-07-09",4.5,-15.6,2.0],["2024-07-30",20.2,-12.6,3.4],["2024-08-20",12.9,-15.3,3.1],["2024-09-10",15.2,-9.7,2.6],["2024-10-01",26.4,-11.2,2.9],["2024-10-22",25.7,-7.8,3.3],["2024-11-12",34.5,-11.0,4.6],["2024-12-03",33.9,-15.2,5.3],["2024-12-24",32.0,-9.2,5.0],["2025-01-14",27.0,-10.2,3.6],["2025-02-04",23.9,-11.2,3.6],["2025-02-25",20.2,-7.5,3.0],["2025-03-18",7.1,3.6,0.9],["2025-04-08",3.8,-2.1,1.9],["2025-04-29",5.0,-5.8,-0.6],["2025-05-20",7.0,-7.7,-0.8],["2025-06-10",4.1,-9.9,0.1],["2025-07-01",6.4,-19.4,1.4],["2025-07-22",3.0,-19.4,1.0],["2025-08-12",4.2,-26.9,1.3],["2025-09-02",4.5,-18.7,3.0],["2025-09-23",7.1,-20.5,3.6],["2025-10-14",2.7,-18.4,1.9],["2025-11-04",2.2,-20.3,2.0],["2025-11-25",5.5,-15.7,2.6],["2025-12-16",6.9,-8.4,4.0],["2026-01-06",9.5,-3.8,3.4],["2026-01-27",7.5,-4.1,3.4],["2026-02-17",14.3,-6.8,3.7],["2026-03-10",11.1,-10.8,1.8],["2026-03-31",3.9,-9.9,0.6],["2026-04-21",3.6,-13.6,0.9],["2026-05-12",-2.2,-14.1,0.7],["2026-06-02",-2.5,-17.7,0.7],["2026-06-23",1.4,-14.6,2.5],["2026-06-30",2.0,-21.1,2.9],["2026-07-07",-0.1,-17.8,2.4],["2026-07-14",1.9,-21.7,2.9],["2026-07-21",-0.2,-17.9,2.4],["2026-07-28",0.2,-17.9,1.6],["2026-08-04",1.5,-20.4,2.5],["2026-08-11",2.4,-22.7,1.9],["2026-08-18",3.4,-23.5,1.7],["2026-08-25",3.0,-23.7,2.1],["2026-09-01",4.1,-25.8,0.8],["2026-09-08",5.5,-25.6,1.3],["2026-09-15",4.9,-19.6,0.7],["2026-09-22",8.0,-26.0,1.8],["2026-09-29",9.3,-26.8,1.7],["2026-10-06",10.7,-24.8,1.8],["2026-10-13",6.6,-20.6,2.8],["2026-10-20",6.6,-11.4,1.6],["2026-10-27",4.3,-10.5,1.8],["2026-11-03",5.3,-12.3,2.1],["2026-11-10",4.5,-10.1,1.6],["2026-11-17",6.7,-9.2,1.5],["2026-11-24",4.3,-1.8,1.4],["2026-12-01",3.4,-6.9,0.9],["2026-12-08",3.3,-6.7,1.7]],"VIX":[["2021-11-16",7.9,-17.4,-3.4],["2021-12-07",21.1,-25.4,-2.8],["2021-12-28",10.9,-17.2,-3.2],["2022-01-18",6.1,-14.5,-2.9],["2022-02-08",9.1,-15.4,-3.0],["2022-03-01",21.5,-23.4,-2.4],["2022-03-22",12.5,-15.8,-3.1],["2022-04-12",12.0,-16.7,-2.3],["2022-05-03",16.8,-20.4,-2.5],["2022-05-24",14.2,-18.4,-2.7],["2022-06-14",20.0,-23.1,-2.2],["2022-07-05",21.3,-26.9,-2.6],["2022-07-26",17.9,-22.4,-2.3],["2022-08-16",12.5,-17.1,-0.8],["2022-09-06",12.6,-17.7,-2.0],["2022-09-27",12.7,-20.7,-2.3],["2022-10-18",12.1,-17.2,-2.1],["2022-11-08",6.8,-12.2,-2.2],["2022-11-29",9.7,-13.0,-1.8],["2022-12-20",0.6,-3.0,-3.7],["2023-01-10",3.2,-10.3,-2.3],["2023-01-31",-0.6,-6.2,-0.9],["2023-02-21",7.1,-10.6,-1.9],["2023-03-14",1.5,-9.6,-1.4],["2023-04-04",-2.8,-2.5,0.2],["2023-04-25",5.0,-11.4,-0.3],["2023-05-16",6.9,-8.1,-0.4],["2023-06-06",3.1,-7.7,-0.5],["2023-06-27",-1.3,-8.3,-0.5],["2023-07-18",1.6,-8.3,-1.0],["2023-08-08",5.9,-10.9,-1.2],["2023-08-29",6.2,-9.8,-1.2],["2023-09-19",1.8,-6.5,-1.3],["2023-10-10",3.3,-4.4,-2.1],["2023-10-31",6.6,-7.8,-1.3],["2023-11-21",2.4,-8.5,-0.1],["2023-12-12",-3.2,-1.9,0.1],["2024-01-02",-3.4,-3.0,-1.6],["2024-01-23",-3.6,-2.9,-1.5],["2024-02-13",-1.5,-6.0,-1.0],["2024-03-05",-2.0,-5.0,-0.8],["2024-03-26",-4.8,-0.6,0.1],["2024-04-16",-3.0,-5.1,-0.9],["2024-05-07",-5.7,-2.0,-0.7],["2024-05-28",-8.7,1.2,0.3],["2024-06-18",-7.9,-1.5,0.2],["2024-07-09",-12.7,0.7,0.1],["2024-07-30",-4.5,-11.3,-1.3],["2024-08-20",-5.2,-6.0,0.7],["2024-09-10",0.9,-11.9,-1.1],["2024-10-01",-1.7,-2.4,-0.1],["2024-10-22",4.3,-6.8,1.7],["2024-11-12",2.1,-1.6,0.6],["2024-12-03",-5.3,1.4,0.5],["2024-12-24",-5.0,1.8,-1.4],["2025-01-14",0.7,-9.2,-0.5],["2025-02-04",-3.4,-11.0,0.7],["2025-02-25",0.5,-9.6,0.3],["2025-03-18",7.4,-8.2,-0.5],["2025-04-08",2.4,-10.0,0.2],["2025-04-29",7.4,-3.3,1.3],["2025-05-20",3.2,-2.1,0.4],["2025-06-10",4.4,-10.4,-0.5],["2025-07-01",6.6,-16.2,0.2],["2025-07-22",5.7,-20.6,0.4],["2025-08-12",5.2,-16.4,0.6],["2025-09-02",4.4,-21.7,0.3],["2025-09-23",1.6,-19.6,-0.0],["2025-10-14",-0.8,-15.3,-0.8],["2025-11-04",0.9,-17.0,-0.8],["2025-11-25",5.3,-13.3,0.1],["2025-12-16",-2.3,-6.3,-0.4],["2026-01-06",-10.2,-6.0,0.5],["2026-01-27",-12.2,-5.2,1.4],["2026-02-17",-6.9,-7.3,-0.3],["2026-03-10",2.6,-16.7,0.1],["2026-03-31",3.3,-12.1,-0.8],["2026-04-21",-0.3,-12.5,-0.3],["2026-05-12",-0.5,-11.8,-0.0],["2026-06-02",-3.0,-8.0,-0.7],["2026-06-23",-7.0,-5.3,-0.6],["2026-06-30",-9.2,-0.6,-0.6],["2026-07-07",-10.4,1.4,-0.9],["2026-07-14",-11.1,2.6,-0.3],["2026-07-21",-10.5,0.8,0.4],["2026-07-28",-9.1,-3.6,-1.2],["2026-08-04",-9.1,1.0,-1.2],["2026-08-11",-7.1,-3.2,-0.6],["2026-08-18",-6.5,-4.6,0.0],["2026-08-25",-6.0,-8.0,-0.1],["2026-09-01",-7.6,-6.4,1.2],["2026-09-08",-8.7,-5.4,1.1],["2026-09-15",-11.8,-3.7,1.0],["2026-09-22",-13.4,-3.6,0.5],["2026-09-29",-15.8,-1.8,0.4],["2026-10-06",-18.3,1.2,0.2],["2026-10-13",-17.2,0.2,0.7],["2026-10-20",-13.2,-4.8,-0.5],["2026-10-27",-11.7,-7.0,-0.4],["2026-11-03",-9.6,-8.5,-0.1],["2026-11-10",-1.5,-9.8,0.7],["2026-11-17",2.8,-18.3,-0.1],["2026-11-24",13.0,-15.2,-1.1],["2026-12-01",17.6,-11.2,-0.7],["2026-12-08",11.8,-7.5,-1.7]]},"daily_cols":["date","spx","vix","vix3m","skew","rv20","rv60","vol_ctrl","cta","retail_bull","rsp_spy","comp_score","comp_z","sys_z","disc_z"],"daily":[["2021-12-06",4591.7,27.2,28.9,151.6,15.3,13.6,65.2,16.4,89.91,34.17,49.4,-0.02,-0.94,0.9],["2021-12-13",4669.0,20.3,24.3,146.1,17.6,14.2,57.0,35.1,89.74,33.99,50.6,0.02,-0.76,0.8],["2021-12-20",4568.0,22.9,26.3,131.7,19.6,14.5,51.1,-3.8,88.7,34.05,38.6,-0.33,-1.25,0.59],["2021-12-28",4786.4,17.5,22.3,153.2,19.3,14.2,51.8,60.8,89.31,34.08,61.1,0.33,-0.2,0.85],["2022-01-04",4793.5,16.9,21.6,150.4,15.9,13.7,63.0,54.3,90.01,34.38,67.6,0.52,-0.05,1.1],["2022-01-11",4713.1,18.4,22.0,138.1,15.5,14.0,64.4,26.4,89.01,34.59,57.3,0.21,-0.6,1.02],["2022-01-19",4532.8,23.9,25.8,134.7,15.6,14.9,64.1,-30.5,83.48,34.83,37.8,-0.36,-1.52,0.8],["2022-01-26",4349.9,32.0,31.9,133.4,13.6,15.5,64.6,-60.0,75.9,34.97,29.7,-0.61,-1.7,0.47],["2022-02-02",4589.4,22.1,25.1,133.0,19.2,16.9,52.0,15.6,73.84,34.52,33.5,-0.49,-0.82,-0.16],["2022-02-09",4587.2,20.0,23.5,129.8,20.9,17.8,47.9,16.1,72.2,34.95,33.8,-0.48,-0.83,-0.13],["2022-02-16",4475.0,24.3,26.3,132.8,21.9,18.9,45.6,-12.2,66.92,35.14,25.1,-0.77,-1.24,-0.3],["2022-02-24",4288.7,30.3,30.1,130.5,23.5,19.3,42.6,-47.8,62.47,35.28,16.7,-1.11,-1.7,-0.53],["2022-03-03",4363.5,30.5,30.8,133.3,23.2,19.6,43.2,-23.5,62.61,35.46,21.5,-0.91,-1.31,-0.5],["2022-03-10",4259.5,30.2,31.5,130.9,24.8,20.6,40.3,-38.3,62.17,35.52,22.4,-0.87,-1.41,-0.34],["2022-03-17",4411.7,25.7,28.2,134.9,26.4,21.4,37.8,7.6,60.3,35.41,25.0,-0.78,-0.96,-0.59],["2022-03-24",4520.2,21.7,25.3,138.4,24.6,21.3,40.6,26.5,62.86,34.84,28.0,-0.67,-0.57,-0.77],["2022-03-31",4530.4,20.6,24.5,140.7,23.2,21.8,43.1,17.8,66.62,34.92,29.5,-0.62,-0.6,-0.64],["2022-04-07",4500.2,21.6,25.2,139.6,18.7,21.7,46.1,5.6,68.07,34.89,32.5,-0.52,-0.66,-0.39],["2022-04-14",4392.6,22.7,26.0,134.4,16.5,21.6,46.2,-19.4,65.23,35.53,34.7,-0.45,-0.9,-0.01],["2022-04-22",4271.8,28.2,29.9,136.2,18.4,22.2,45.0,-42.7,60.91,35.77,27.3,-0.7,-1.32,-0.07],["2022-04-29",4131.9,33.4,33.2,136.7,24.7,23.7,40.5,-56.4,56.28,35.79,22.2,-0.88,-1.56,-0.2],["2022-05-06",4123.3,30.2,32.3,126.2,29.5,24.9,33.9,-48.7,52.97,35.8,24.1,-0.81,-1.38,-0.24],["2022-05-13",4023.9,28.9,30.7,122.1,32.3,25.6,31.0,-51.0,49.79,35.97,20.7,-0.94,-1.41,-0.46],["2022-05-20",3901.4,29.4,31.1,122.3,34.0,26.5,29.4,-60.1,45.79,36.24,15.9,-1.15,-1.56,-0.73],["2022-05-27",4158.2,25.7,28.0,121.2,32.2,26.9,31.1,-3.6,46.78,36.2,25.4,-0.76,-0.85,-0.68],["2022-06-06",4121.4,25.1,27.2,122.4,28.8,26.1,34.8,-13.4,51.2,36.11,25.1,-0.77,-0.9,-0.64],["2022-06-13",3749.6,34.0,34.2,124.1,31.1,27.3,32.1,-71.3,49.42,36.01,13.3,-1.28,-1.59,-0.96],["2022-06-21",3764.8,30.2,31.2,121.4,31.0,28.2,32.2,-57.0,44.25,35.38,18.2,-1.05,-1.17,-0.92],["2022-06-28",3821.6,28.4,29.1,120.5,30.3,28.9,33.0,-40.5,45.64,35.7,19.6,-0.99,-0.97,-1.0],["2022-07-06",3845.1,26.7,28.4,117.5,29.4,28.9,34.0,-30.3,48.31,35.38,19.5,-0.99,-0.82,-1.15],["2022-07-13",3801.8,26.8,28.6,120.4,23.0,28.8,34.7,-36.5,47.22,35.47,17.7,-1.07,-0.92,-1.21],["2022-07-20",3959.9,23.9,26.7,117.2,20.5,29.0,34.5,-2.3,47.52,35.48,25.2,-0.77,-0.54,-1.0],["2022-07-27",4023.6,23.2,25.3,121.9,19.1,27.7,36.1,7.4,48.38,35.48,26.5,-0.72,-0.42,-1.02],["2022-08-03",4155.2,21.9,24.4,121.2,20.0,26.4,37.9,26.0,50.65,35.23,30.1,-0.6,-0.25,-0.95],["2022-08-10",4210.2,19.7,23.5,125.0,19.2,25.2,39.7,30.7,53.54,35.37,34.5,-0.46,-0.04,-0.88],["2022-08-17",4274.0,19.9,23.6,122.1,17.0,23.5,42.5,34.6,54.88,35.38,36.5,-0.4,0.02,-0.82],["2022-08-24",4140.8,22.8,24.9,122.8,16.6,22.9,43.7,-1.2,53.23,35.46,31.6,-0.55,-0.44,-0.66],["2022-08-31",3955.0,25.9,26.6,119.7,19.8,23.7,42.2,-40.3,48.09,35.62,21.1,-0.92,-0.93,-0.92],["2022-09-08",4006.2,23.6,25.5,119.1,20.0,21.0,47.5,-22.1,45.56,35.91,26.2,-0.73,-0.61,-0.86],["2022-09-15",3901.4,26.3,27.6,120.0,25.2,21.6,39.7,-44.0,43.74,35.92,19.0,-1.01,-0.97,-1.05],["2022-09-22",3758.0,27.4,28.2,115.9,24.9,20.8,40.2,-65.1,41.83,35.46,17.5,-1.07,-1.22,-0.93],["2022-09-29",3640.5,31.8,31.7,121.5,24.3,21.8,41.1,-70.8,41.18,35.47,18.2,-1.04,-1.23,-0.86],["2022-10-06",3744.5,30.5,30.8,122.4,28.1,23.2,35.6,-39.5,41.64,35.72,22.6,-0.86,-0.98,-0.74],["2022-10-13",3669.9,31.9,31.8,117.8,26.1,23.5,38.3,-43.9,39.01,35.82,23.0,-0.85,-1.01,-0.69],["2022-10-20",3665.8,30.0,30.8,117.4,28.6,23.9,34.9,-38.3,37.55,35.55,26.5,-0.72,-0.96,-0.48],["2022-10-27",3807.3,27.4,28.3,113.2,28.0,24.3,35.7,-5.5,42.1,36.14,31.1,-0.57,-0.65,-0.49],["2022-11-03",3719.9,25.3,26.7,110.3,27.1,25.0,36.9,-30.5,42.74,36.6,26.7,-0.72,-0.95,-0.49],["2022-11-10",3956.4,23.5,26.2,111.4,31.2,27.8,32.1,24.5,42.03,36.66,34.9,-0.45,-0.31,-0.58],["2022-11-17",3946.6,23.9,25.8,115.2,28.6,27.5,35.0,14.4,45.91,36.39,34.5,-0.46,-0.37,-0.55],["2022-11-25",4026.1,20.5,23.6,128.1,27.0,26.5,37.0,25.7,48.21,36.66,39.9,-0.29,-0.16,-0.43],["2022-12-02",4071.7,19.1,23.0,118.1,25.7,27.0,37.0,28.5,48.24,36.6,41.3,-0.25,-0.01,-0.5],["2022-12-09",3934.4,22.8,25.2,119.2,17.8,25.6,39.1,-3.9,46.07,36.62,32.1,-0.54,-0.52,-0.55],["2022-12-16",3852.4,22.6,25.1,120.0,20.3,26.0,38.5,-23.4,44.42,36.88,27.8,-0.68,-0.76,-0.6],["2022-12-23",3844.8,20.9,24.1,114.6,21.0,25.3,39.5,-19.4,42.29,36.9,35.9,-0.41,-0.67,-0.15],["2023-01-03",3824.1,22.9,24.6,112.7,18.3,24.2,41.4,-20.2,38.14,37.06,32.4,-0.53,-0.79,-0.27],["2023-01-10",3919.2,20.6,22.7,114.7,19.4,23.4,42.8,6.5,38.49,37.48,40.0,-0.29,-0.31,-0.27],["2023-01-18",3928.9,20.3,22.3,119.9,17.1,22.4,44.7,3.3,41.9,37.41,38.3,-0.34,-0.38,-0.31],["2023-01-25",4016.2,19.1,20.9,121.0,16.8,21.9,45.6,23.7,44.2,37.3,42.5,-0.22,-0.14,-0.29],["2023-02-01",4119.2,17.9,20.0,122.2,16.6,21.0,47.6,43.7,47.42,37.31,48.5,-0.04,0.12,-0.21],["2023-02-08",4117.9,19.6,21.8,121.5,16.8,17.9,56.0,38.5,50.52,36.99,51.9,0.05,0.24,-0.13],["2023-02-15",4147.6,18.2,20.7,121.4,15.8,17.7,56.4,41.0,49.78,36.98,51.4,0.04,0.29,-0.21],["2023-02-23",4012.3,21.1,21.7,121.8,16.8,18.2,54.9,-2.8,47.03,36.97,41.2,-0.26,-0.35,-0.16],["2023-03-02",3981.4,19.6,20.6,118.9,14.8,17.0,58.7,-7.9,43.94,37.07,41.7,-0.24,-0.3,-0.18],["2023-03-09",3918.3,22.6,22.9,122.2,15.4,17.3,57.8,-27.7,43.68,36.65,35.5,-0.43,-0.65,-0.2],["2023-03-16",3960.3,23.0,24.6,134.5,17.9,17.0,55.8,-3.7,45.26,35.45,43.3,-0.19,-0.27,-0.11],["2023-03-23",3948.7,22.6,24.5,123.2,18.3,17.1,54.6,-6.0,48.11,34.93,34.7,-0.45,-0.3,-0.6],["2023-03-30",4050.8,19.0,21.4,126.3,18.5,16.8,54.0,28.9,50.59,35.3,41.4,-0.25,0.09,-0.59],["2023-04-06",4105.0,18.4,21.0,124.4,16.0,16.2,61.6,37.6,51.04,34.97,43.4,-0.19,0.3,-0.68],["2023-04-14",4137.6,17.1,20.0,134.7,13.1,15.9,62.9,40.7,51.86,35.07,51.2,0.03,0.41,-0.34],["2023-04-21",4133.5,16.8,20.4,132.9,9.5,15.2,65.6,32.0,51.67,35.16,53.5,0.1,0.48,-0.27],["2023-04-28",4169.5,15.8,19.5,138.4,12.5,15.4,65.0,41.3,49.7,34.9,57.2,0.21,0.69,-0.27],["2023-05-05",4136.2,17.2,20.8,134.3,14.2,15.3,65.4,26.8,48.69,34.66,55.0,0.14,0.5,-0.21],["2023-05-12",4124.1,17.0,20.7,140.3,13.5,15.0,66.5,18.6,50.57,34.38,53.3,0.1,0.39,-0.2],["2023-05-19",4192.0,16.8,20.0,135.5,14.6,14.5,68.6,40.6,52.5,34.13,60.1,0.29,0.61,-0.02],["2023-05-26",4205.5,17.9,20.4,140.7,13.2,14.8,67.7,41.0,54.38,33.59,58.9,0.26,0.52,0.0],["2023-06-05",4273.8,14.7,17.9,143.2,11.8,13.9,71.9,57.5,58.03,33.54,65.7,0.47,0.92,0.02],["2023-06-12",4338.9,15.0,17.3,157.7,11.9,12.8,78.2,69.8,59.9,33.68,68.0,0.54,0.97,0.1],["2023-06-20",4388.7,13.9,17.3,138.8,11.8,12.0,83.5,72.3,62.51,33.59,79.4,0.94,1.24,0.65],["2023-06-27",4378.4,13.7,16.4,140.1,10.9,12.1,82.7,60.9,64.45,33.8,75.7,0.8,1.01,0.59],["2023-07-05",4446.8,14.2,16.5,144.1,9.8,11.9,84.0,70.8,64.29,33.71,76.3,0.82,1.07,0.58],["2023-07-12",4472.2,13.5,16.1,148.3,10.2,11.9,84.1,70.4,65.19,34.13,77.0,0.85,1.15,0.55],["2023-07-19",4565.7,13.8,16.6,141.2,9.4,11.9,83.7,80.4,66.86,33.84,77.9,0.89,1.19,0.58],["2023-07-26",4566.8,13.2,15.8,143.6,7.9,10.8,92.7,75.1,67.13,34.03,77.2,0.86,1.27,0.44],["2023-08-02",4513.4,16.1,18.0,145.8,9.8,10.3,96.7,46.9,66.2,33.94,71.4,0.65,0.9,0.4],["2023-08-09",4467.7,16.0,18.1,137.1,9.9,10.7,93.8,24.8,64.81,33.97,67.5,0.52,0.65,0.4],["2023-08-16",4404.3,16.8,19.0,132.1,10.0,10.7,93.6,-1.0,61.01,33.7,65.7,0.47,0.31,0.62],["2023-08-23",4436.0,16.0,17.9,131.8,11.2,10.3,89.3,21.9,59.34,33.38,66.6,0.49,0.5,0.49],["2023-08-30",4514.9,13.9,16.2,142.1,12.3,10.6,81.5,56.3,60.71,33.36,72.1,0.68,0.8,0.55],["2023-09-07",4451.1,14.4,16.6,135.6,11.7,10.5,85.4,20.6,62.42,33.17,67.5,0.52,0.43,0.61],["2023-09-14",4505.1,12.8,15.3,144.3,11.1,10.4,89.9,44.3,63.07,33.05,73.4,0.72,0.84,0.6],["2023-09-21",4330.0,17.5,18.2,135.9,12.7,10.9,78.9,-32.5,61.64,33.21,57.4,0.21,-0.44,0.87],["2023-09-28",4299.7,17.3,18.4,133.5,11.0,11.1,90.2,-33.2,59.8,33.15,58.9,0.26,-0.15,0.66],["2023-10-05",4258.2,18.5,19.5,129.8,12.1,11.2,82.3,-38.5,60.52,32.7,55.3,0.15,-0.35,0.66],["2023-10-12",4349.6,16.7,18.1,136.1,12.9,11.4,77.4,4.2,63.11,32.42,61.4,0.33,-0.03,0.7],["2023-10-19",4278.0,21.4,22.2,137.7,12.6,12.0,79.7,-27.9,63.77,32.53,57.5,0.22,-0.43,0.87],["2023-10-26",4137.2,20.7,21.6,133.4,13.7,12.3,73.1,-63.7,61.54,32.78,50.2,0.0,-0.8,0.81],["2023-11-02",4317.8,15.7,17.8,133.8,15.8,13.3,63.4,15.5,60.23,32.34,61.8,0.35,0.02,0.68],["2023-11-09",4347.4,15.3,17.3,139.3,15.4,13.2,64.9,18.3,61.66,32.07,66.5,0.49,0.01,0.97],["2023-11-16",4508.2,14.3,16.1,154.4,15.7,13.8,63.6,59.2,64.98,32.16,71.1,0.64,0.36,0.92],["2023-11-24",4559.3,12.5,15.1,141.6,11.7,13.1,76.3,63.2,67.17,32.27,78.5,0.91,0.86,0.96],["2023-12-01",4594.6,12.6,15.4,144.5,9.7,13.0,76.7,63.0,67.1,32.79,78.3,0.9,0.85,0.96],["2023-12-08",4604.4,12.3,15.2,134.1,9.6,13.0,76.9,57.3,67.27,32.72,73.7,0.73,0.77,0.68],["2023-12-15",4719.2,12.3,15.1,153.3,7.1,12.3,81.2,76.1,70.11,33.33,72.8,0.7,1.0,0.4],["2023-12-22",4754.6,13.0,16.0,134.5,9.6,12.4,80.5,72.4,72.6,33.15,75.6,0.8,0.92,0.67],["2024-01-02",4742.8,13.2,15.5,134.8,9.9,12.0,83.2,58.2,73.45,33.4,73.4,0.72,0.73,0.71],["2024-01-09",4756.5,12.8,14.9,140.9,10.9,12.2,82.3,56.5,71.95,33.04,73.6,0.73,0.71,0.74],["2024-01-17",4739.2,14.8,16.4,147.8,10.3,11.5,86.8,42.5,70.53,32.57,70.6,0.62,0.51,0.73],["2024-01-24",4868.5,13.1,15.0,150.2,9.1,10.4,96.5,76.3,73.35,32.12,77.5,0.87,1.04,0.7],["2024-01-31",4845.6,14.3,16.0,150.2,11.1,10.2,90.4,55.8,75.12,32.4,73.7,0.73,0.71,0.75],["2024-02-07",4995.1,12.8,14.8,151.4,10.9,10.3,91.6,83.7,74.11,31.8,77.6,0.87,1.04,0.71],["2024-02-14",5000.6,14.4,15.9,160.4,12.1,10.0,82.4,75.8,75.43,31.85,74.8,0.77,0.75,0.79],["2024-02-22",5087.0,14.5,15.8,145.9,13.9,10.9,72.1,83.0,77.39,31.84,72.6,0.69,0.59,0.8],["2024-02-29",5096.3,13.4,14.9,149.8,12.2,10.9,82.2,75.5,77.75,32.04,72.6,0.69,0.73,0.65],["2024-03-07",5157.4,14.4,15.9,142.9,12.3,11.2,81.2,78.2,79.06,32.19,69.5,0.59,0.7,0.48],["2024-03-14",5150.5,14.4,16.1,143.9,11.6,11.3,86.1,66.9,79.2,31.99,67.9,0.53,0.7,0.36],["2024-03-21",5241.5,12.9,15.2,154.0,9.5,10.9,91.8,80.4,77.73,32.12,77.2,0.86,0.99,0.73],["2024-03-28",5254.4,13.0,15.2,155.4,9.9,10.9,91.5,74.1,78.75,32.38,73.2,0.71,0.88,0.55],["2024-04-05",5204.3,16.0,17.2,142.6,10.3,11.1,90.0,53.6,79.6,32.09,69.9,0.6,0.49,0.7],["2024-04-12",5123.4,17.3,18.2,142.3,11.5,11.7,85.5,20.5,78.56,31.71,65.0,0.44,0.1,0.79],["2024-04-19",4967.2,18.7,19.2,133.4,11.0,11.9,83.9,-21.5,75.12,32.27,57.3,0.21,-0.36,0.79],["2024-04-26",5100.0,15.0,16.3,140.9,12.9,11.8,77.4,27.9,71.06,31.96,64.4,0.42,0.09,0.76],["2024-05-03",5127.8,13.5,15.3,135.2,14.0,12.2,71.6,38.6,70.69,31.84,63.9,0.41,0.22,0.6],["2024-05-10",5222.7,12.6,14.7,137.3,12.8,11.8,78.1,59.8,71.81,31.89,69.2,0.58,0.55,0.61],["2024-05-17",5303.3,12.0,14.0,143.1,11.2,11.2,89.6,71.6,73.45,31.74,71.9,0.67,0.8,0.54],["2024-05-24",5304.7,11.9,14.2,155.9,10.6,11.3,88.5,61.4,75.05,31.34,72.7,0.69,0.71,0.68],["2024-06-03",5283.4,13.1,14.8,139.0,8.4,11.0,90.5,49.2,74.61,31.24,69.0,0.57,0.51,0.63],["2024-06-10",5360.8,12.7,14.6,141.6,8.6,11.0,91.3,63.7,73.31,30.8,72.1,0.67,0.69,0.66],["2024-06-17",5473.2,12.8,14.8,153.8,8.3,10.8,92.4,79.2,74.53,30.14,72.5,0.69,0.9,0.48],["2024-06-25",5469.3,12.8,14.9,146.6,7.6,10.7,93.2,68.6,74.72,30.21,74.7,0.76,0.83,0.7],["2024-07-02",5509.0,12.0,14.0,147.2,6.4,10.1,98.8,71.9,74.21,29.81,75.3,0.79,0.91,0.67],["2024-07-10",5633.9,12.8,14.5,157.0,6.1,9.5,105.6,86.1,77.17,29.41,77.0,0.85,1.09,0.61],["2024-07-17",5588.3,14.5,15.8,146.4,8.9,9.5,105.4,65.3,78.28,30.7,74.0,0.74,0.83,0.65],["2024-07-24",5427.1,18.0,18.4,136.8,13.4,10.8,74.6,6.4,75.11,30.88,59.5,0.28,-0.25,0.8],["2024-07-31",5522.3,16.4,17.0,136.7,15.1,10.5,66.4,44.7,72.64,31.15,62.8,0.38,0.06,0.69],["2024-08-07",5199.5,27.9,27.0,145.3,19.5,13.4,51.4,-41.2,69.06,31.49,41.5,-0.25,-1.05,0.55],["2024-08-14",5455.2,16.2,18.4,141.8,21.9,14.4,45.6,32.9,68.31,30.91,52.9,0.08,-0.16,0.33],["2024-08-21",5620.9,16.3,18.6,149.7,20.6,14.7,48.6,61.2,72.67,30.79,55.6,0.16,0.11,0.22],["2024-08-28",5592.2,17.1,18.9,151.7,20.2,14.8,49.4,44.0,73.06,31.14,54.5,0.13,-0.11,0.37],["2024-09-05",5503.4,19.9,20.9,156.7,15.8,15.5,63.4,13.6,69.28,31.35,51.8,0.05,-0.21,0.32],["2024-09-12",5595.8,17.1,19.5,145.9,15.4,16.1,62.0,38.2,66.9,31.01,59.5,0.28,0.2,0.35],["2024-09-19",5713.6,16.3,19.1,171.7,15.3,16.5,60.7,55.8,68.67,31.19,58.0,0.23,0.35,0.11],["2024-09-26",5745.4,15.4,18.4,158.7,14.2,16.4,60.8,52.6,72.02,31.15,62.0,0.35,0.31,0.4],["2024-10-03",5699.9,20.5,21.6,162.8,11.7,16.4,60.9,34.4,71.61,31.2,53.7,0.11,-0.16,0.37],["2024-10-10",5780.0,20.9,21.0,154.1,9.9,16.4,61.2,46.0,71.86,30.92,55.1,0.15,-0.09,0.39],["2024-10-17",5841.5,19.1,19.8,165.8,9.1,15.4,64.8,52.0,74.3,31.14,59.0,0.26,0.09,0.43],["2024-10-24",5809.9,19.1,19.9,144.7,9.7,15.1,66.3,37.3,73.88,30.9,60.0,0.29,-0.01,0.59],["2024-10-31",5705.5,23.2,22.6,152.1,11.4,13.0,76.8,5.7,72.56,31.0,57.9,0.23,-0.19,0.64],["2024-11-07",5973.1,15.2,16.9,152.1,13.9,13.1,71.9,72.3,72.44,30.74,74.5,0.76,0.74,0.77],["2024-11-14",5949.2,14.3,16.7,148.0,13.5,12.7,74.0,56.5,72.1,30.71,70.4,0.62,0.52,0.71],["2024-11-21",5948.7,16.9,18.2,155.7,14.1,12.6,71.0,51.3,71.33,31.01,68.0,0.54,0.25,0.82],["2024-11-29",6032.4,13.5,16.3,167.9,12.0,11.7,83.1,65.4,73.17,31.14,74.5,0.76,0.87,0.65],["2024-12-06",6090.3,12.8,16.3,168.1,7.5,10.6,94.4,71.4,74.87,30.47,78.2,0.89,1.22,0.57],["2024-12-13",6051.1,13.8,17.1,169.9,8.3,10.4,96.5,53.9,74.2,30.15,77.8,0.88,1.02,0.74],["2024-12-20",5930.9,18.4,20.1,161.2,13.3,12.3,75.1,13.0,72.51,29.88,62.5,0.37,0.04,0.69],["2024-12-30",5906.9,17.4,18.9,161.1,14.7,12.8,68.0,3.2,72.93,29.73,56.1,0.18,-0.31,0.67],["2025-01-07",5909.0,17.8,19.2,155.1,15.8,12.9,63.2,6.8,73.66,29.83,59.8,0.28,-0.25,0.82],["2025-01-15",5949.9,16.1,18.2,163.5,17.7,13.5,56.6,24.2,71.69,29.99,63.3,0.39,-0.04,0.82],["2025-01-23",6118.7,15.0,17.5,179.3,14.2,13.7,70.4,59.3,71.35,29.91,71.0,0.64,0.62,0.65],["2025-01-30",6071.2,15.8,17.9,156.7,14.0,13.6,71.4,41.3,72.45,30.2,66.0,0.47,0.42,0.53],["2025-02-06",6083.6,15.5,17.9,163.6,13.1,12.6,76.1,42.8,72.67,29.87,68.6,0.56,0.55,0.57],["2025-02-13",6115.1,15.1,17.8,163.4,11.4,12.9,77.5,45.6,71.02,29.73,69.5,0.59,0.66,0.52],["2025-02-21",6013.1,18.2,19.5,165.0,12.0,13.1,76.5,7.7,71.33,29.97,55.6,0.16,-0.02,0.34],["2025-02-28",5954.5,19.6,20.2,157.9,13.0,13.8,72.5,-3.0,70.25,30.32,56.5,0.19,-0.3,0.67],["2025-03-07",5770.2,23.4,22.6,139.9,16.0,15.0,62.5,-37.1,67.85,30.68,48.9,-0.03,-0.93,0.87],["2025-03-14",5638.9,21.8,22.2,130.3,19.8,16.8,50.5,-45.2,68.29,30.68,50.4,0.01,-1.07,1.1],["2025-03-21",5667.6,19.3,20.4,141.7,20.2,15.8,49.6,-32.9,67.91,30.82,51.3,0.04,-0.93,1.01],["2025-03-28",5580.9,21.6,22.0,139.0,21.0,16.4,47.7,-47.7,66.61,30.92,37.3,-0.37,-1.21,0.46],["2025-04-04",5074.1,45.3,36.7,136.5,32.8,22.6,30.5,-82.2,61.89,31.11,18.7,-1.02,-2.25,0.2],["2025-04-11",5363.4,37.6,33.9,128.6,48.1,30.4,20.8,-33.7,58.73,30.34,35.2,-0.44,-1.68,0.8],["2025-04-21",5158.2,33.8,31.8,125.8,48.8,30.8,20.5,-51.7,60.89,31.02,31.7,-0.55,-1.78,0.68],["2025-04-28",5528.8,25.1,25.7,131.3,50.1,31.7,20.0,-0.8,62.56,30.48,45.7,-0.13,-1.04,0.79],["2025-05-05",5650.4,23.6,24.6,134.1,40.4,31.9,24.7,10.9,63.36,30.4,43.1,-0.2,-0.96,0.56],["2025-05-12",5844.2,18.4,20.2,137.7,21.8,32.5,30.7,30.4,64.55,30.41,50.4,0.01,-0.52,0.54],["2025-05-19",5963.6,18.1,20.7,135.9,15.8,32.4,30.9,34.7,66.92,30.25,46.9,-0.09,-0.52,0.34],["2025-05-27",5921.5,19.0,21.3,140.9,16.6,32.5,30.7,24.1,66.55,30.04,49.0,-0.03,-0.53,0.47],["2025-06-03",5970.4,17.7,20.7,141.6,16.0,32.0,31.3,25.0,66.49,29.87,50.1,0.0,-0.37,0.37],["2025-06-10",6038.8,16.9,19.9,141.2,11.9,31.0,32.2,28.4,69.34,29.78,53.8,0.11,-0.28,0.51],["2025-06-17",5982.7,21.6,22.9,154.4,13.2,31.1,32.2,15.7,70.37,29.68,47.5,-0.07,-0.62,0.47],["2025-06-25",6092.2,16.8,19.7,152.2,10.0,30.6,32.7,26.4,70.55,29.46,56.6,0.19,-0.26,0.64],["2025-07-02",6227.4,16.6,19.4,139.3,9.9,25.4,39.3,41.9,71.13,29.7,64.8,0.44,0.03,0.84],["2025-07-10",6280.5,15.8,18.9,143.3,10.1,15.3,65.2,61.2,70.72,29.69,76.4,0.83,0.78,0.88],["2025-07-17",6297.4,16.5,19.7,151.1,7.9,13.4,74.9,61.5,69.97,29.34,76.4,0.83,0.85,0.81],["2025-07-24",6363.4,15.4,18.6,159.4,6.8,11.7,85.1,70.2,69.34,29.45,80.0,0.97,1.23,0.71],["2025-07-31",6339.4,16.7,19.1,152.3,6.6,11.4,87.6,55.0,70.89,29.05,76.1,0.81,0.9,0.72],["2025-08-07",6340.0,16.6,19.4,147.0,9.8,10.5,95.4,53.5,71.74,28.91,79.8,0.96,1.08,0.85],["2025-08-14",6468.5,14.8,18.5,150.6,10.4,10.7,93.9,72.9,70.95,28.89,81.9,1.05,1.38,0.72],["2025-08-21",6370.2,16.6,19.4,144.3,10.7,9.3,93.6,40.8,70.51,29.25,76.0,0.81,0.89,0.73],["2025-08-28",6501.9,14.4,17.7,152.5,11.9,9.6,84.1,68.5,71.51,29.09,79.5,0.95,1.23,0.67],["2025-09-05",6481.5,15.2,18.4,148.2,9.8,9.7,102.5,56.7,73.81,29.11,80.6,0.99,1.34,0.64],["2025-09-12",6584.3,14.8,18.1,149.5,9.0,9.1,109.9,72.2,74.36,28.74,80.8,1.0,1.54,0.46],["2025-09-19",6664.4,15.4,18.5,147.0,8.4,8.8,113.7,77.5,74.32,28.51,81.6,1.04,1.59,0.48],["2025-09-26",6643.7,15.3,18.4,141.5,7.7,8.9,112.5,63.7,74.02,28.49,79.4,0.94,1.46,0.42],["2025-10-03",6715.8,16.6,19.1,144.7,5.8,8.5,117.2,70.0,73.9,28.58,83.0,1.1,1.41,0.78],["2025-10-10",6552.5,21.7,22.8,138.9,11.8,10.4,84.8,12.6,74.17,28.35,62.0,0.35,0.1,0.6],["2025-10-17",6664.0,20.8,22.1,147.6,13.1,10.9,76.0,42.5,73.54,28.3,66.0,0.47,0.24,0.71],["2025-10-24",6791.7,16.4,19.2,153.5,13.6,11.2,73.4,65.8,73.62,28.24,72.7,0.7,0.68,0.71],["2025-10-31",6840.2,17.4,20.5,142.8,14.7,10.6,68.0,65.5,76.74,27.55,74.8,0.77,0.59,0.95],["2025-11-07",6728.8,19.1,21.2,141.3,11.9,10.9,83.9,29.7,77.19,27.95,72.3,0.68,0.33,1.03],["2025-11-14",6734.1,19.8,21.6,137.9,13.1,11.7,76.4,24.4,77.2,27.88,69.1,0.57,0.06,1.09],["2025-11-21",6603.0,23.4,24.0,148.3,14.2,12.2,70.2,-3.8,74.4,28.19,59.8,0.29,-0.45,1.02],["2025-12-01",6812.6,17.2,20.2,144.9,15.2,12.5,66.0,46.5,68.47,27.96,68.1,0.54,0.27,0.82],["2025-12-08",6846.5,16.7,19.9,150.6,13.9,12.4,71.7,46.2,68.41,27.92,65.3,0.45,0.35,0.55],["2025-12-15",6816.5,16.5,19.7,161.9,12.2,12.6,79.3,31.1,69.18,28.45,61.3,0.33,0.29,0.37],["2025-12-22",6878.5,14.1,17.8,159.9,10.7,12.9,77.3,44.9,67.37,28.26,67.3,0.51,0.48,0.55],["2025-12-30",6896.2,14.3,17.8,148.3,8.6,13.0,77.1,40.4,70.08,28.12,64.4,0.43,0.37,0.48],["2026-01-07",6920.9,15.4,18.6,143.6,9.5,11.7,85.3,44.6,73.32,28.25,68.2,0.54,0.47,0.62],["2026-01-14",6926.6,16.8,19.4,152.5,8.8,11.3,88.4,38.9,71.88,28.78,62.9,0.38,0.34,0.42],["2026-01-22",6913.4,15.6,18.8,141.3,10.8,12.0,83.2,31.9,71.56,28.98,61.9,0.35,0.31,0.39],["2026-01-29",6969.0,16.9,19.7,143.7,10.7,11.6,86.0,41.5,70.77,28.6,63.9,0.41,0.32,0.5],["2026-02-05",6798.4,21.8,22.4,137.2,11.5,11.7,85.8,-8.9,67.31,29.3,46.6,-0.1,-0.54,0.34],["2026-02-12",6832.8,20.8,22.2,142.5,14.6,11.9,68.7,-2.0,66.39,29.47,44.5,-0.16,-0.68,0.37],["2026-02-20",6909.5,19.1,21.1,145.5,12.0,11.1,83.2,23.8,65.28,29.6,54.3,0.12,-0.02,0.27],["2026-02-27",6878.9,19.9,21.6,146.7,13.2,10.9,75.6,12.6,64.25,29.88,45.5,-0.13,-0.31,0.05],["2026-03-06",6740.0,29.5,27.6,151.8,13.6,11.5,73.7,-25.6,62.52,29.47,32.1,-0.53,-1.1,0.03],["2026-03-13",6632.2,27.2,27.3,137.8,11.7,11.8,84.7,-44.4,60.1,29.22,36.0,-0.41,-0.82,-0.01],["2026-03-20",6506.5,26.8,27.4,139.1,13.3,12.1,74.9,-60.5,61.7,29.37,29.0,-0.64,-1.14,-0.13],["2026-03-27",6368.9,31.1,29.3,139.0,15.1,13.2,66.4,-70.3,61.62,29.72,19.3,-1.0,-1.63,-0.36],["2026-04-06",6611.8,24.2,24.8,147.6,18.4,14.5,54.5,-11.9,59.27,29.43,32.0,-0.54,-1.01,-0.07],["2026-04-13",6886.2,19.1,21.3,156.9,19.6,15.5,51.0,41.9,61.12,28.98,44.9,-0.15,-0.27,-0.03],["2026-04-20",7109.1,18.9,21.2,141.9,17.8,15.2,56.1,64.9,65.84,28.76,47.2,-0.08,0.01,-0.18],["2026-04-27",7173.9,18.0,20.8,139.6,14.3,15.4,64.8,62.6,68.78,28.22,59.3,0.27,0.27,0.27],["2026-05-04",7200.8,18.3,21.1,141.7,12.3,15.2,65.9,56.7,69.82,28.08,58.4,0.24,0.2,0.29],["2026-05-11",7412.8,18.4,21.2,140.2,10.5,14.7,68.2,74.6,71.13,27.59,63.4,0.39,0.42,0.36],["2026-05-18",7403.0,17.8,20.9,138.4,11.0,14.9,66.9,60.6,72.7,27.45,60.2,0.3,0.31,0.29],["2026-05-26",7519.1,17.0,19.9,139.0,10.7,14.8,67.7,68.6,73.87,27.66,59.8,0.28,0.42,0.15],["2026-06-02",7609.8,15.8,19.5,143.2,9.8,14.1,70.7,71.5,76.35,27.65,59.6,0.28,0.54,0.02],["2026-06-09",7386.6,19.9,21.3,142.0,13.2,14.9,67.1,24.5,75.6,28.38,50.6,0.02,-0.35,0.39],["2026-06-16",7511.4,16.4,19.5,142.7,16.1,15.2,62.2,46.2,73.83,28.28,50.1,0.0,-0.06,0.07],["2026-06-24",7358.2,18.6,20.4,145.3,17.1,14.8,58.4,12.9,76.04,28.69,40.6,-0.27,-0.65,0.1],["2026-07-01",7483.2,16.6,19.2,154.8,17.8,13.9,56.3,39.6,77.71,28.62,44.8,-0.15,-0.34,0.04],["2026-07-09",7543.6,15.8,19.0,144.7,15.1,13.1,66.4,48.1,76.19,28.4,56.6,0.19,-0.01,0.39],["2026-07-16",7533.8,16.7,19.5,145.7,11.4,12.9,77.7,39.1,74.94,28.65,52.5,0.07,0.01,0.14],["2026-07-23",7408.3,18.7,20.6,145.9,10.4,13.1,76.3,7.5,72.72,28.71,42.1,-0.23,-0.46,0.0],["2026-07-30",7437.6,17.1,19.5,139.9,12.2,13.7,73.2,17.4,70.67,29.04,50.4,0.01,-0.24,0.26],["2026-08-06",7710.0,15.2,18.7,134.7,14.3,14.0,70.0,61.0,69.73,28.44,50.4,0.01,0.3,-0.28],["2026-08-13",7799.0,14.6,18.6,134.4,13.9,13.7,71.7,64.9,71.42,28.63,54.3,0.12,0.53,-0.28],["2026-08-20",7641.2,16.0,19.1,143.2,13.1,13.7,72.9,27.0,73.84,28.89,55.8,0.17,-0.01,0.35],["2026-08-27",7731.0,14.5,17.6,144.1,10.6,13.8,72.6,42.6,73.52,28.72,63.6,0.4,0.25,0.55],["2026-08-28",7711.8,14.4,17.5,149.8,10.6,13.7,73.0,37.6,73.22,28.68,62.9,0.38,0.2,0.55],["2026-08-31",7686.1,14.9,17.5,148.5,9.5,13.7,73.0,31.2,72.99,28.6,60.8,0.31,0.06,0.57],["2026-09-01",7631.5,16.3,18.3,149.2,7.4,12.6,79.5,19.9,72.61,28.56,63.5,0.4,-0.08,0.87],["2026-09-02",7666.6,15.2,17.7,144.1,7.6,12.6,79.3,28.2,72.2,28.57,65.7,0.47,0.1,0.83],["2026-09-03",7747.7,14.3,17.4,150.6,8.5,12.7,78.4,45.4,72.06,28.46,69.8,0.6,0.37,0.82],["2026-09-04",7718.6,14.5,17.6,151.6,8.3,12.3,81.4,38.8,72.05,28.43,69.2,0.58,0.34,0.81],["2026-09-08",7673.5,15.7,18.4,148.9,8.5,11.9,84.2,27.9,71.83,28.3,61.6,0.34,0.17,0.51],["2026-09-09",7636.4,16.5,18.9,149.2,8.6,11.9,84.1,18.3,71.12,28.15,58.4,0.24,0.02,0.47],["2026-09-10",7591.7,17.8,19.7,147.0,8.7,11.5,87.1,7.5,70.82,28.13,56.5,0.19,-0.13,0.51],["2026-09-11",7657.0,15.8,18.6,154.5,9.0,11.5,86.6,24.9,70.1,28.11,61.3,0.33,0.19,0.47],["2026-09-14",7620.0,17.1,19.3,152.1,9.1,11.3,88.5,15.3,70.2,28.26,58.4,0.24,0.03,0.46],["2026-09-15",7585.7,17.2,19.4,146.6,9.1,11.1,89.8,6.7,70.29,28.25,59.4,0.27,-0.08,0.63],["2026-09-16",7551.8,17.7,19.7,145.9,8.9,11.1,89.7,-1.4,70.18,28.15,57.0,0.2,-0.19,0.6],["2026-09-17",7637.8,15.4,18.6,145.7,9.9,11.0,91.3,22.9,70.36,27.97,64.4,0.43,0.28,0.57],["2026-09-18",7650.5,14.8,18.2,148.1,9.4,10.9,91.3,26.1,70.4,27.87,66.3,0.48,0.37,0.59],["2026-09-21",7764.7,14.9,18.1,142.2,10.7,11.3,88.3,52.6,70.25,27.5,69.1,0.57,0.59,0.56],["2026-09-22",7764.6,14.2,17.6,144.8,10.6,11.3,88.3,50.7,70.79,27.52,67.2,0.51,0.61,0.42],["2026-09-23",7706.0,15.2,18.1,146.2,10.9,11.2,89.1,35.3,71.52,27.52,64.7,0.43,0.36,0.5],["2026-09-24",7704.1,15.7,18.4,146.0,10.9,11.1,89.9,34.1,72.05,27.41,65.5,0.46,0.33,0.59],["2026-09-25",7743.4,14.9,17.9,144.9,10.8,11.2,89.7,42.9,72.99,27.37,68.4,0.55,0.48,0.62],["2026-09-28",7683.7,16.1,18.2,146.2,11.1,11.3,88.6,26.0,73.33,27.39,63.7,0.4,0.13,0.67],["2026-09-29",7670.8,16.0,18.1,144.6,11.1,11.2,89.3,22.3,73.76,27.41,63.0,0.38,0.05,0.71],["2026-09-30",7651.5,16.3,18.4,141.9,10.8,11.2,89.5,17.0,74.39,27.28,62.5,0.37,-0.01,0.74],["2026-10-01",7666.5,16.4,18.6,142.8,10.7,11.2,89.6,21.1,75.12,27.36,63.7,0.4,0.05,0.75],["2026-10-02",7722.7,15.3,18.0,144.9,10.3,11.1,89.8,35.7,75.63,27.25,68.5,0.55,0.31,0.8],["2026-10-05",7774.0,15.5,18.0,143.0,10.5,11.2,89.4,47.0,76.04,27.25,70.3,0.61,0.4,0.83],["2026-10-06",7818.9,15.0,17.6,141.2,10.4,11.1,90.1,55.5,76.24,27.25,71.9,0.67,0.48,0.85],["2026-10-07",7801.8,15.1,17.7,141.8,10.2,11.1,90.2,49.9,76.46,27.1,71.0,0.64,0.42,0.85],["2026-10-08",7765.4,15.4,18.1,149.2,10.1,11.1,89.9,39.4,76.73,27.38,68.4,0.55,0.29,0.81],["2026-10-09",7811.5,14.8,17.8,154.3,9.9,11.1,89.9,49.1,76.64,27.36,71.0,0.64,0.45,0.83],["2026-10-12",7807.2,15.2,17.9,155.1,9.7,10.9,91.8,47.2,76.69,27.4,70.5,0.62,0.42,0.82],["2026-10-13",7805.5,15.3,18.0,154.7,9.5,10.9,91.9,45.3,76.57,27.42,72.2,0.68,0.41,0.94],["2026-10-14",7718.9,16.9,18.8,157.3,10.3,11.0,90.7,21.1,76.3,27.56,64.4,0.43,-0.02,0.87],["2026-10-15",7744.1,16.5,18.5,160.4,9.6,11.0,90.7,27.7,76.04,27.86,65.0,0.44,0.08,0.8],["2026-10-16",7659.4,20.0,20.5,168.6,10.5,11.0,91.1,4.6,75.76,28.05,56.6,0.19,-0.37,0.76],["2026-10-19",7690.7,18.4,19.6,161.9,9.0,11.0,90.9,13.7,75.18,27.84,60.0,0.29,-0.2,0.78],["2026-10-20",7712.6,17.3,19.0,160.4,9.1,11.0,90.9,19.9,74.44,28.07,66.9,0.5,0.03,0.98],["2026-10-21",7757.2,16.7,18.7,150.4,8.9,11.1,90.5,31.6,73.95,28.02,69.6,0.59,0.21,0.97],["2026-10-22",7663.4,19.0,20.1,152.4,10.0,10.9,92.0,5.6,73.6,28.56,61.1,0.33,-0.2,0.85],["2026-10-23",7623.7,19.4,20.5,151.8,9.9,10.4,95.8,-4.6,72.9,28.49,60.1,0.3,-0.26,0.85],["2026-10-26",7676.8,18.4,19.9,151.0,9.9,10.4,95.8,11.5,72.47,28.39,63.9,0.41,-0.01,0.83],["2026-10-27",7722.6,17.5,19.6,149.2,10.1,10.1,98.8,25.7,72.49,28.26,67.2,0.51,0.31,0.72],["2026-10-28",7744.0,16.9,19.2,148.7,10.1,9.4,99.0,31.6,72.62,28.15,69.4,0.58,0.41,0.75],["2026-10-29",7720.4,17.2,19.4,151.0,10.2,9.4,98.4,23.8,72.48,28.6,67.0,0.51,0.29,0.72],["2026-10-30",7580.1,19.4,20.8,149.8,11.8,10.1,84.9,-16.8,72.55,28.89,52.5,0.07,-0.55,0.7],["2026-11-02",7541.4,21.1,21.6,152.8,11.5,10.1,86.8,-25.1,72.44,29.25,49.3,-0.02,-0.71,0.67],["2026-11-03",7568.9,20.8,21.3,150.0,11.4,10.1,88.0,-16.3,72.38,29.07,55.1,0.15,-0.56,0.86],["2026-11-04",7688.6,16.6,18.8,150.9,12.9,10.6,77.4,19.5,72.27,29.12,62.5,0.37,-0.11,0.84],["2026-11-05",7353.7,28.2,25.6,149.4,20.2,14.0,49.5,-49.0,71.58,29.59,31.3,-0.56,-1.87,0.75],["2026-11-06",7376.9,25.6,24.6,153.6,20.1,13.9,49.8,-43.9,71.0,29.38,33.6,-0.49,-1.7,0.72],["2026-11-09",7549.9,19.9,20.9,150.3,22.1,14.8,45.2,-8.1,70.79,29.36,42.3,-0.22,-1.18,0.74],["2026-11-10",7520.9,19.5,20.6,151.1,22.1,14.8,45.2,-13.4,70.13,29.45,45.0,-0.15,-1.19,0.9],["2026-11-11",7619.4,17.5,19.2,149.1,22.4,15.0,44.6,8.5,69.67,29.3,50.5,0.01,-0.86,0.89],["2026-11-12",7592.4,18.7,20.1,150.2,22.4,15.0,44.6,2.6,68.95,29.15,48.4,-0.05,-0.98,0.89],["2026-11-13",7561.7,19.3,20.6,147.1,22.1,14.9,45.2,-3.8,68.27,29.32,46.8,-0.09,-1.05,0.87],["2026-11-16",7416.6,22.9,23.0,146.3,23.0,15.4,43.5,-31.1,67.73,29.59,37.6,-0.36,-1.53,0.81],["2026-11-17",7340.5,25.5,25.0,145.1,23.1,15.5,43.2,-41.7,67.31,29.46,33.7,-0.48,-1.55,0.59],["2026-11-18",7323.6,24.6,24.3,142.8,22.9,15.5,43.6,-42.5,67.01,29.5,33.0,-0.51,-1.54,0.53],["2026-11-19",7175.8,28.4,27.0,140.9,23.5,16.0,42.5,-59.1,67.21,29.56,28.7,-0.65,-1.82,0.53],["2026-11-20",6910.4,35.9,30.9,138.8,26.5,17.6,37.7,-76.1,67.17,30.07,21.3,-0.92,-2.26,0.42],["2026-11-23",7237.2,26.6,25.5,140.4,32.0,20.1,31.3,-37.2,66.95,29.46,28.4,-0.66,-1.72,0.41],["2026-11-24",7201.1,26.4,25.5,139.2,31.8,20.1,31.5,-40.4,66.7,29.77,27.5,-0.69,-1.79,0.41],["2026-11-25",7182.8,28.3,26.3,142.1,31.7,20.1,31.5,-41.1,66.2,30.1,25.5,-0.76,-1.86,0.34],["2026-11-27",7297.5,23.8,23.8,145.9,32.5,20.4,30.8,-22.5,66.54,29.98,31.5,-0.55,-1.51,0.41],["2026-11-30",7344.7,22.0,22.6,148.5,32.1,20.3,31.2,-14.2,66.65,29.7,34.3,-0.47,-1.35,0.42],["2026-12-01",7404.2,19.3,20.8,152.6,32.2,20.4,31.0,-4.2,67.14,29.58,36.2,-0.41,-1.21,0.39],["2026-12-02",7401.3,18.4,20.2,152.8,32.2,20.3,31.1,-4.7,67.26,29.72,37.1,-0.38,-1.17,0.41],["2026-12-03",7406.0,18.5,20.3,155.1,31.6,20.3,31.7,-4.0,67.18,29.75,37.2,-0.37,-1.15,0.4],["2026-12-04",7297.1,21.7,22.5,152.2,27.8,20.5,36.0,-21.1,67.1,30.19,33.0,-0.51,-1.38,0.36],["2026-12-07",7222.5,23.3,23.8,146.9,28.0,20.5,35.7,-31.2,66.93,30.2,30.2,-0.6,-1.52,0.33],["2026-12-08",7257.1,21.8,22.8,145.3,26.6,20.5,37.6,-24.7,66.39,30.07,35.4,-0.43,-1.43,0.58],["2026-12-09",7258.1,20.7,22.1,137.0,26.6,20.5,37.6,-23.5,66.66,30.11,36.1,-0.41,-1.38,0.56],["2026-12-10",7046.6,26.2,25.8,140.1,27.7,21.3,36.1,-49.3,66.46,30.17,27.6,-0.68,-1.84,0.48],["2026-12-11",7066.2,23.2,24.2,140.9,27.8,21.2,35.9,-45.4,65.48,30.05,29.3,-0.63,-1.69,0.44]],"sectors":[{"ticker":"XLK","name":"Information Technology","price":156.07,"r1w":-2.95,"r1m":-10.49,"r3m":-15.31,"rel1m":-3.31,"rv20":53.5,"pos52":38.3,"gs_flow":"+1.4σ Rebound (TMT)","desk_tag":"Buy-Dip / Short Cover"},{"ticker":"XLC","name":"Communication Services","price":110.98,"r1w":2.73,"r1m":2.19,"r3m":-3.55,"rel1m":9.37,"rv20":27.5,"pos52":54.9,"gs_flow":"+1.4σ Rebound (TMT)","desk_tag":"Long Adds & Short Cover"},{"ticker":"XLF","name":"Financials","price":54.31,"r1w":-3.79,"r1m":-7.37,"r3m":-4.77,"rel1m":-0.19,"rv20":18.6,"pos52":57.1,"gs_flow":"-1.5σ (99th Pct Sell)","desk_tag":"Extreme Shorting (5:1)"},{"ticker":"XLP","name":"Consumer Staples","price":89.28,"r1w":-3.61,"r1m":-2.37,"r3m":5.76,"rel1m":4.8,"rv20":15.8,"pos52":78.8,"gs_flow":"6-Wk Short Streak","desk_tag":"Crowded Valuation Short"},{"ticker":"XLV","name":"Health Care","price":179.46,"r1w":-3.19,"r1m":-5.02,"r3m":6.98,"rel1m":2.15,"rv20":21.5,"pos52":78.2,"gs_flow":"Net Sold (Global)","desk_tag":"Defensive Underweight"},{"ticker":"XLI","name":"Industrials","price":163.53,"r1w":-4.17,"r1m":-4.35,"r3m":-3.77,"rel1m":2.82,"rv20":28.6,"pos52":30.3,"gs_flow":"AI Infra Pullback","desk_tag":"Light Re-Risking"},{"ticker":"XLE","name":"Energy","price":58.82,"r1w":-6.5,"r1m":-7.18,"r3m":-8.85,"rel1m":-0.0,"rv20":25.7,"pos52":57.3,"gs_flow":"Modest Overweight","desk_tag":"Inflation / Macro Hedge"},{"ticker":"XLY","name":"Consumer Discretionary","price":115.27,"r1w":-3.9,"r1m":-4.73,"r3m":2.14,"rel1m":2.45,"rv20":26.8,"pos52":51.0,"gs_flow":"Net Sold","desk_tag":"Selective / TSLA Outflow"},{"ticker":"XLU","name":"Utilities","price":41.81,"r1w":-5.85,"r1m":-4.59,"r3m":-0.02,"rel1m":2.59,"rv20":16.7,"pos52":30.2,"gs_flow":"Neutral / Power AI","desk_tag":"Rate-Sensitive"},{"ticker":"XLRE","name":"Real Estate","price":43.57,"r1w":-1.78,"r1m":-2.29,"r3m":1.04,"rel1m":4.89,"rv20":14.9,"pos52":59.3,"gs_flow":"Net Bought (Rebound)","desk_tag":"Rate-Sensitive Bounce"},{"ticker":"XLB","name":"Materials","price":49.86,"r1w":-5.19,"r1m":-5.96,"r3m":-1.25,"rel1m":1.22,"rv20":26.9,"pos52":54.6,"gs_flow":"Schwab Top Net Buy","desk_tag":"Cyclical Rotation"}],"spx_rets_65":[0.86,-0.48,-0.45,-0.45,1.13,0.17,1.48,-0.0,-0.76,-0.02,0.51,-0.77,-0.17,-0.25,0.19,0.73,0.66,0.58,-0.22,-0.47,0.59,-0.06,-0.02,-1.11,0.32,-1.1,0.41,0.28,0.58,-1.22,-0.52,0.69,0.6,0.28,-0.31,-1.83,-0.51,0.36,1.57,-4.45,0.31,2.32,-0.38,1.3,-0.35,-0.41,-1.94,-1.03,-0.23,-2.04,-3.77,4.62,-0.5,-0.25,1.58,0.65,0.81,-0.04,0.06,-1.48,-1.03,0.48,0.01,-2.96,0.28],"spx_dates_65":["2026-09-11","2026-09-14","2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11"],"scorecard":[{"key":"composite","pillar":"Composite","label":"US Equity Positioning Score (DB Style)","display_val":"29.3 / 100 (-0.63σ)","detail":"13.3th pct 5Y · Sys -1.69σ vs Disc +0.44σ","signal":{"code":"underweight","label":"Underweight / Defensive","pill":"pill-cool"}},{"key":"vol_ctrl","pillar":"Systematic","label":"10% Vol-Control Equity Allocation","display_val":"35.9% (12th pct 5Y)","detail":"SPX RV20 27.8% · RV60 21.2% (1W ago 36.0%)","signal":{"code":"washed","label":"Light / Reset","pill":"pill-ok"}},{"key":"cta","pillar":"Systematic","label":"Multi-Horizon CTA Trend Signal","display_val":"-45.4% (7th pct 5Y)","detail":"SPX 7,066 vs 20D 7,289 / 200D 7,374","signal":{"code":"washed","label":"Light / Reset","pill":"pill-ok"}},{"key":"vix_plumbing","pillar":"Options / Vol","label":"VIX Term Structure & IV−RV20","display_val":"VIX 23.2 · Ratio 0.96x","detail":"VIX3M 24.2 · IV−RV20 -4.6 pts · SKEW 141","signal":{"code":"neutral","label":"Neutral","pill":"pill-neutral"}},{"key":"ubs_irs","pillar":"UBS Internals","label":"UBS 4M / 2M Intraday Recovery Score","display_val":"4M -4.3% · 2M -1.7%","detail":"Last 20D: 7 dip-buys vs 7 rally-fades (>+25% Bullish / <0% Bearish)","signal":{"code":"alert","label":"Bearish / Stress","pill":"pill-alert"}},{"key":"ubs_dc","pillar":"UBS Internals","label":"SPX / NDX Simultaneous Death-Cross Watch","display_val":"NDX +0.38% · SPX +1.84%","detail":"50D vs 200D spread (NDX 20D ago: +5.38%) · Equity/TLT Vol 2.30x","signal":{"code":"alert","label":"Bearish / Stress","pill":"pill-alert"}},{"key":"cftc_es_am","pillar":"CFTC Slow Money","label":"CFTC ES Asset Managers Net % OI","display_val":"+43.1% OI (80th pct 10Y)","detail":"+929,881 contracts · 1W -1.37pp (as of 2026-12-08)","signal":{"code":"stretched","label":"Stretched","pill":"pill-alert"}},{"key":"cftc_es_lm","pillar":"CFTC Fast Money","label":"CFTC ES Leveraged Funds Net % OI","display_val":"-10.6% OI (47th pct 10Y)","detail":"NQ Lev Funds -0.3% (78th pct 10Y)","signal":{"code":"neutral","label":"Neutral","pill":"pill-neutral"}},{"key":"retail_lev","pillar":"Retail / Flows","label":"3x Leveraged ETF Bull Share (10D MA)","display_val":"65.5% (38th pct 5Y)","detail":"TQQQ+SOXL vs SQQQ+SOXS dollar-volume bull share · CFTC ES Non-Rept +6.5% OI","signal":{"code":"neutral","label":"Neutral","pill":"pill-neutral"}},{"key":"breadth_credit","pillar":"Breadth & Credit","label":"RSP/SPY Breadth & HYG/LQD Credit","display_val":"RSP/SPY 30.05 · HYG/LQD 73.34","detail":"SPX 52W DD -9.6% · NDX 52W DD -15.7%","signal":{"code":"warn","label":"Caution","pill":"pill-warn"}}],"desk_benchmarks":{"bofa_bb":{"label":"BofA Bull & Bear (0–10)","val":6.5,"unit":"/10","date":"Dec 4, 2026","norm":65,"note":"Down from 7.1; Neutral (Buy <=2.0 / Sell >=8.0)"},"bofa_cash":{"label":"BofA FMS Cash Level (%)","val":3.6,"unit":"%","date":"Nov 18, 2026","norm":82,"note":"Below 4.0% contrarian Sell threshold (41% net OW equities)"},"citadel_cta":{"label":"Citadel CTA Positioning (Z)","val":-2.9,"unit":"σ","date":"Dec 2, 2026","norm":10,"note":"10th pct 1Y; 10% Vol-Target cut 96%→35%; Pulse 3.5/10"},"ubs_irs":{"label":"UBS 4M Intraday Recovery (%)","val":-4.3,"unit":"%","date":"2026-12-11 (Live)","norm":24.0,"note":"Bearish (<0%): fading rallies; 2M -1.7%; NDX 50D-200D +0.38%"},"gs_pb_net":{"label":"Goldman PB Net Leverage (%)","val":71.4,"unit":"%","date":"Dec 3, 2026","norm":8,"note":"8th pct 1Y (Global Fund L/S 45.0% = 5th pct; SI 36th pct)"},"ms_pb_net":{"label":"Morgan Stanley US L/S Net (%)","val":46.0,"unit":"%","date":"Dec 7, 2026","norm":14,"note":"7th pct 1Y / 20th pct since 2010; passive bounce, no chase"},"db_cons":{"label":"Deutsche Bank Equity Pos (Pct)","val":18,"unit":"th pct","date":"Nov–Dec 2026","norm":18,"note":"Near bottom of 16Y range Nov 20; Mega-Cap Tech 3.5Y low"},"vanda_ret":{"label":"VandaTrack Retail ex-AI ($B/mo)","val":-1.53,"unit":"B","date":"Nov–Dec 2026","norm":34,"note":"3rd-worst ex-AI month since 2012; NVDA +$4.38B; early Dec +$82M"},"aaii_spread":{"label":"AAII Bull−Bear Spread (pp)","val":8.0,"unit":"pp","date":"Dec 3–10, 2026","norm":56,"note":"41.5% Bullish Dec 10; modestly above +6.5pp hist avg"}},"strategists":[{"id":"VANDA","firm":"Vanda Research","leads":"Viraj Patel & VandaTrack / VxA Team","flagship":"VandaTrack Daily Retail Flow & VandaXasset (VxA)","cadence":"Daily (T+1)","edge":"Proprietary retail turnover & net-purchase estimation across US single stocks & ETFs since 2012.","metrics":["Daily Net Retail Purchases ($M/$B) & 5D / 21D Moving Averages","Single-Stock vs. Broad ETF vs. 2x/3x Leveraged ETF split","Retail Breadth (% of top 500 actively traded US stocks net bought)","Concentration Stress (Headline flow vs. ex-NVDA / ex-top-2 AI names)","Cross-Asset VxA Positioning (CTA, Mutual Funds, Hedge Funds, Retail)"],"threshold":"Divergence alert when top-2 stocks absorb >50% of inflows while broad breadth drops <40%.","latest":"Ex-NVDA & Anthropic retail net sold -$1.53B in Nov (3rd-worst since 2012), masked by +$4.38B NVDA & +$712M ANT. Early Dec ex-AI turned +$82M; breadth improved 36% → 46%.","proxy":"3x Leveraged ETF Bull Dollar-Volume Share (TQQQ+SOXL vs SQQQ+SOXS) + CFTC Non-Reportables."},{"id":"CITADEL","firm":"Citadel Securities","leads":"Scott Rubner (Head of Equity & Equity Derivatives Strategy)","flagship":"Global Market Intelligence (Flow of Funds & Citadel Pulse Index)","cadence":"Weekly / Monthly Tactical Notes","edge":"Market-maker visibility into US retail cash/ETF & options order flow, combined with mechanical CTA, Vol-Control, Dealer Gamma & Corporate Buyback plumbing.","metrics":["Systematic CTA Positioning (σ & 1Y pct) + 1W/1M Up/Flat/Down $B Flow Grid","10% Volatility-Control Equity Allocation (%) & Realized Vol Lookback Roll-Off","SPX Dealer Gamma ($B per 1% move) & Long/Short Gamma Flip Zone","Corporate Buyback Open Window (% of S&P 500 weight outside blackout)","Retail Cash/ETF Net Notional, Opening Put Premium, & Citadel Pulse Index (0–10)"],"threshold":"Mechanical re-leveraging unlocks when extreme daily moves exit 20D/60D RV windows & SPX reclaims long-gamma zone.","latest":"CTA at -2.9σ (10th pct, $18.1B covered); 10% Vol-Target cut 96%→35%; Buybacks 93%→97% peak Dec 14 (collapsing to 23% Jan 27); Pulse 1.6→3.5/10; Record $38B retail ETFs.","proxy":"Live 10% Vol-Control Model, Multi-Horizon CTA Model, & IV−RV20 Spread."},{"id":"UBS","firm":"UBS","leads":"Rebecca Cheong (Head of Americas Equity Derivatives Strategy / Specialist Sales)","flagship":"UBS Market Internal Insight (Intraday Recovery Score, RMM Flow, UBXXSHRT & Rebal Models)","cadence":"Weekly / Tactical Alerts","edge":"High-frequency diagnosis of rally quality (organic dip-buying vs. hollow short-squeeze), retail/foreign real-money flows, pension/TDF rebalancing cliffs, and options hedging inadequacy.","metrics":["2M & 4M Intraday Recovery Score (organic dip-buying vs. selling into rallies)","UBXXSHRT Most-Shorted Basket vs. Index + NDX / RTY Short-Interest Percentiles","UBS RMM Flow (Retail Market Maker flow) + Foreigner 8× Foreign-Listed US ETF Proxy","Pension & Target-Date Fund (TDF) Month/Quarter-End Rebalancing ($B) & Buyback Pace","CTA Simultaneous SPX+NDX Death Cross, Risk Parity Unwind, QQQ P/C & VIX Vega Exposure"],"threshold":"4M Recovery Score >+25% = Bullish; <15% = Neutral/Weak; 2M collapse + 4M <25% during >30% short squeeze historically preceded -11% SPX / -13% QQQ drawdowns.","latest":"Live 2M/4M Intraday Recovery Score proxy tracks rally-fading vs. dip-buying in real time; monitors SPX/NDX simultaneous Death Cross spreads & Risk Parity equity-vs-bond vol stress.","proxy":"Dedicated UBS Internals Tab: Live SPX OHLC 2M/4M Intraday Recovery Score, SPX/NDX Death-Cross Spread & TLT Vol Ratio."},{"id":"DB","firm":"Deutsche Bank","leads":"Parag Thatte & Binky Chadha (Global Equity Strategy)","flagship":"Consolidated Equity Positioning (Z-Score) & Systematic vs. Discretionary Split","cadence":"Weekly (Fridays)","edge":"Industry-standard standardized Z-score composite decomposing aggregate equity positioning cleanly into Rules-Based Systematic vs. Fundamental Discretionary buckets.","metrics":["Consolidated Equity Positioning Z-Score & 16-Year Historical Percentile","Systematic Strategies Sleeve: Vol-Control Funds, CTAs, Risk Parity","Discretionary Investors Sleeve: CFTC Futures, Mutual Fund Beta, Surveys, Sector Weights","Options Sentiment: 5D MA Net Call Volume (Calls minus Puts) & 3M Skew","EPFR Weekly Global Cross-Asset Fund Flows (Equities, Bonds, MMFs, Tech)"],"threshold":"Top/Bottom of historical band (±1.0σ / 10th & 90th pct) marks tactical inflection & asymmetric rebound/pullback risk.","latest":"Dropped to sizeable underweight near bottom of 16-year range on Nov 20; Mega-Cap Growth & Tech hit 3.5-year underweight trough; strategists see washed-out positioning fueling 2027 recovery.","proxy":"Live Composite Positioning Engine (50% Systematic Z / 50% Discretionary Z)."},{"id":"GS","firm":"Goldman Sachs","leads":"Prime Brokerage (Vincent Lin), Trading Desk (John Flood, Lee Coppersmith), Strategy (Ben Snider)","flagship":"GS Prime Brokerage Book, US Equity Sentiment Indicator (SI) & Panic Index","cadence":"Daily Desk / Weekly PB Monitor","edge":"Deepest institutional hedge fund Prime Brokerage dataset (Gross/Net Leverage, L/S ratio, single-stock vs macro flows, 11-sector Z-scores) plus CTA flow desk models.","metrics":["Prime Book Gross (311.9%) & Net Leverage (71.4%) + 1Y/5Y Percentiles","Fundamental L/S Net Leverage (45.0% Global / 49.7% US) & Beta-Adjusted Net","US Equity Sentiment Indicator (SI: CFTC futures, HF/MF/Retail positioning)","GS Panic Index (0–10 stress gauge: peaked 9.0–9.8 on Nov 20)","Sector Flow Extremes & Short-Crowding Velocity (10Y trailing 4-week pct)"],"threshold":"SI < -1.0 (stretched light) = bullish forward 6W return; SI > +1.0 = tactical headwind; Fast-money light vs. Slow-money full divergence.","latest":"Overall Net Leverage 8th pct (Global Fund L/S 5th pct); SI fell to 36th pct. Sharpest rotation: TMT +1.4σ buying vs. Financials -1.5σ (99th pct 10Y selling, 5:1 shorts) & Staples 6-wk short streak.","proxy":"CFTC Leveraged Funds vs. Asset Managers + 11 GICS Sector Volatility/Momentum Matrix."},{"id":"MS","firm":"Morgan Stanley","leads":"Prime Brokerage / QDS (Nick Savone), Cross-Asset (Serena Tang), US Equity (Mike Wilson)","flagship":"MS Prime Brokerage Global & US L/S Leverage + Flow Attribution (Active vs. Passive)","cadence":"Weekly (Global Reflections / PB)","edge":"Decomposes leverage changes into active risk-taking (fresh longs) vs. passive mark-to-market appreciation & short covering, plus factor crowding (Momentum, Mag7, Hyperscalers).","metrics":["US & Global L/S Equity Net Leverage & Gross Leverage (1Y & Since-2010 Percentiles)","Rebound Quality Attribution (Active Long Buying vs. Passive MTM + Short Covering)","Thematic Basket Flows (Hyperscalers, Mag 7, AI Adopters)","Factor Positioning Percentiles (Momentum, Quality, Growth/Value)","Cross-Asset Risk Appetite & Systematic De-risking Velocity"],"threshold":"US L/S Net Leverage in bottom decile since 2010 (<40–42%) historically precedes positive 3M–12M SPX returns.","latest":"US L/S Net Leverage bounced 39%→46% (7th pct 1Y / 20th pct since 2010), strictly passive/short-cover ('Still No Chase'). Funds sold $0.81 of Hyperscalers per $1 during rebound; Momentum net short (1st pct).","proxy":"CFTC Leveraged Money % OI + Nasdaq-100 / S&P 500 Relative Drawdown & RSP/SPY Breadth."},{"id":"BOFA","firm":"Bank of America","leads":"Michael Hartnett (The Flow Show), Jill Carey Hall (Client Flows), Savita Subramanian (SSI)","flagship":"Bull & Bear Indicator (0–10), Global FMS Cash Rule, Sell Side Indicator (SSI), Client Flow Trends","cadence":"Weekly (Bull & Bear / Client Flows) & Monthly (FMS / SSI)","edge":"Longest-running contrarian sentiment & institutional survey franchise (200+ global CIOs), plus granular client-cohort equity flow split (Institutions, Hedge Funds, Private Clients, Buybacks).","metrics":["BofA Bull & Bear Indicator (0–10: 6 components — HF, Credit, Equity Flows, Breadth, FMS Cash, FMS Equity)","Global FMS Cash Rule (Average cash % among ~200 global fund managers)","Sell Side Indicator (SSI: Wall Street strategists' average recommended equity allocation)","Weekly US Equity Client Flows: Institutional vs. Hedge Fund vs. Retail vs. Corporate Buybacks","EPFR Global Fund Flows & Bear-Market Signposts (% triggered)"],"threshold":"Bull & Bear <=2.0 = Contrarian Buy, >=8.0 = Contrarian Sell. FMS Cash <4.0% = Sell (<3.7% Hard Sell), >4.5% = Buy. SSI >58% = Sell.","latest":"Bull & Bear eased to 6.5 (from 7.1, Neutral-Elevated). Nov FMS Cash fell to 3.6% (Sell rule active) with 41% net OW equities despite a record -25pp Tech cut. SSI ~57% (~1pp from Sell).","proxy":"Composite Positioning Score (0–100) + HYG/LQD Credit Appetite + ICI Money Market Assets."}]};
+
+const THEME_KEY = "us_eq_pos_theme_v1";
+const PAT_KEY = "us_eq_pos_gh_pat_v1";
+const DESK_KEY = "us_eq_pos_desk_v1";
+
+const state = {
+  tf: "1Y",
+  tab: "overview",
+  compMode: "score",
+  cftcContract: "ES",
+  ctaHorizon: "1w",
+  sectorSort: { key: "rel1m", dir: -1 },
+  houseFilter: "ALL",
+};
+
+const refreshState = { busy: false, localApi: false };
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function fmtNum(v, d = 1) {
+  if (v == null || Number.isNaN(Number(v))) return "—";
+  return Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+function fmtSigned(v, d = 1, suf = "") {
+  if (v == null || Number.isNaN(Number(v))) return "—";
+  const n = Number(v);
+  return (n >= 0 ? "+" : "") + n.toFixed(d) + suf;
+}
+
+function showToast(msg, isErr = false) {
+  const el = document.getElementById("toastEl");
+  el.textContent = msg;
+  el.className = "toast show" + (isErr ? " error" : "");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.className = "toast"; }, 4200);
+}
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function applyTheme(t) {
+  const theme = t || localStorage.getItem(THEME_KEY) || "dark";
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem(THEME_KEY, theme);
+  document.getElementById("themeToggleBtn").innerHTML = theme === "dark" ? "&#9728; Light" : "&#9790; Dark";
+}
+
+function getDeskBenchmarks() {
+  const base = JSON.parse(JSON.stringify(DATA.desk_benchmarks || {}));
+  try {
+    const saved = JSON.parse(localStorage.getItem(DESK_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      for (const k of Object.keys(base)) {
+        if (saved[k] && saved[k].val != null) {
+          base[k].val = saved[k].val;
+          if (saved[k].norm != null) base[k].norm = saved[k].norm;
+          if (saved[k].date) base[k].date = saved[k].date;
+        }
+      }
+    }
+  } catch (_) {}
+  return base;
+}
+
+function filterByTf(rows) {
+  if (!rows || !rows.length) return [];
+  const lastDate = new Date(rows[rows.length - 1][0] + "T00:00:00Z");
+  const daysMap = { "3M": 95, "1Y": 370, "3Y": 1100, "5Y": 1900 };
+  const cutoff = new Date(lastDate.getTime() - (daysMap[state.tf] || 370) * 86400000);
+  const out = rows.filter(r => new Date(r[0] + "T00:00:00Z") >= cutoff);
+  return out.length >= 4 ? out : rows.slice(-10);
+}
+
+/* ---------------- SVG CHART ENGINE (Zero-Dependency) ---------------- */
+function renderLineChart(containerId, opts) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const rows = opts.rows || [];
+  if (rows.length < 2) {
+    el.innerHTML = `<div style="padding:30px;text-align:center;color:var(--text-muted);font-size:12px;">Insufficient data points.</div>`;
+    return;
+  }
+
+  const W = 760, H = opts.height || 260;
+  const pad = { top: 14, right: opts.rightSeries ? 56 : 16, bottom: 26, left: 48 };
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+
+  const leftVals = [];
+  for (const s of opts.leftSeries) {
+    for (const r of rows) {
+      const v = s.get(r);
+      if (v != null && Number.isFinite(v)) leftVals.push(v);
+    }
+  }
+  if (opts.yMin != null) leftVals.push(opts.yMin);
+  if (opts.yMax != null) leftVals.push(opts.yMax);
+  let yMin = Math.min(...leftVals), yMax = Math.max(...leftVals);
+  if (yMin === yMax) { yMin -= 1; yMax += 1; }
+  const yPad = (yMax - yMin) * 0.08;
+  if (opts.yMin == null) yMin -= yPad;
+  if (opts.yMax == null) yMax += yPad;
+
+  let rMin = 0, rMax = 1;
+  if (opts.rightSeries) {
+    const rVals = rows.map(r => opts.rightSeries.get(r)).filter(v => v != null && Number.isFinite(v));
+    rMin = Math.min(...rVals); rMax = Math.max(...rVals);
+    if (rMin === rMax) { rMin -= 1; rMax += 1; }
+    const rp = (rMax - rMin) * 0.08;
+    rMin -= rp; rMax += rp;
+  }
+
+  const xPos = i => pad.left + (i / (rows.length - 1)) * cw;
+  const yPos = v => pad.top + (1 - (v - yMin) / (yMax - yMin)) * ch;
+  const rPos = v => pad.top + (1 - (v - rMin) / (rMax - rMin)) * ch;
+
+  const gridColor = cssVar("--grid");
+  const textMuted = cssVar("--text-muted");
+
+  let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+
+  // Optional shaded bands
+  if (opts.bands) {
+    for (const b of opts.bands) {
+      const y1 = Math.max(pad.top, Math.min(pad.top + ch, yPos(b.to)));
+      const y2 = Math.max(pad.top, Math.min(pad.top + ch, yPos(b.from)));
+      if (y2 > y1) {
+        svg += `<rect x="${pad.left}" y="${y1.toFixed(1)}" width="${cw}" height="${(y2 - y1).toFixed(1)}" fill="${b.fill}" />`;
+      }
+    }
+  }
+
+  // Horizontal grid lines + Left Y ticks
+  const ticks = 4;
+  for (let t = 0; t <= ticks; t++) {
+    const val = yMin + (t / ticks) * (yMax - yMin);
+    const y = yPos(val);
+    svg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="${gridColor}" stroke-width="1"/>`;
+    svg += `<text x="${pad.left - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${textMuted}">${opts.yFmt ? opts.yFmt(val) : val.toFixed(1)}</text>`;
+    if (opts.rightSeries) {
+      const rv = rMin + (t / ticks) * (rMax - rMin);
+      svg += `<text x="${W - pad.right + 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="start" font-size="10.5" fill="${textMuted}">${opts.rFmt ? opts.rFmt(rv) : rv.toFixed(0)}</text>`;
+    }
+  }
+
+  // Optional zero / reference line
+  if (opts.refLines) {
+    for (const rl of opts.refLines) {
+      if (rl.y >= yMin && rl.y <= yMax) {
+        const y = yPos(rl.y);
+        svg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="${rl.color || textMuted}" stroke-dasharray="4,3" stroke-width="1.2"/>`;
+      }
+    }
+  }
+
+  // X axis date labels
+  const xTickCount = Math.min(5, rows.length);
+  for (let t = 0; t < xTickCount; t++) {
+    const idx = Math.round(t * (rows.length - 1) / (xTickCount - 1));
+    const x = xPos(idx);
+    svg += `<text x="${x.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10.5" fill="${textMuted}">${rows[idx][0].slice(0, 7)}</text>`;
+  }
+
+  // Right series (subtle secondary line)
+  if (opts.rightSeries) {
+    let d = "";
+    rows.forEach((r, i) => {
+      const v = opts.rightSeries.get(r);
+      if (v == null) return;
+      d += (d ? " L" : "M") + `${xPos(i).toFixed(1)},${rPos(v).toFixed(1)}`;
+    });
+    if (d) {
+      svg += `<path d="${d}" fill="none" stroke="${opts.rightSeries.color}" stroke-width="1.5" stroke-opacity="0.65" stroke-dasharray="${opts.rightSeries.dash || 'none'}"/>`;
+    }
+  }
+
+  // Left series lines
+  for (const s of opts.leftSeries) {
+    let d = "";
+    rows.forEach((r, i) => {
+      const v = s.get(r);
+      if (v == null) return;
+      d += (d ? " L" : "M") + `${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`;
+    });
+    if (d) {
+      svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2.1}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+  }
+
+  // Crosshair & overlay rect for interactive hover
+  svg += `<line class="xhair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + ch}" stroke="${cssVar('--accent')}" stroke-width="1" stroke-dasharray="3,2" style="display:none"/>`;
+  svg += `<rect class="hover-zone" x="${pad.left}" y="${pad.top}" width="${cw}" height="${ch}" fill="transparent" style="cursor:crosshair"/>`;
+  svg += `</svg>`;
+  el.innerHTML = svg;
+
+  const svgEl = el.querySelector("svg");
+  const xhair = el.querySelector(".xhair");
+  const zone = el.querySelector(".hover-zone");
+  const tt = document.getElementById("chartTooltip");
+
+  zone.addEventListener("mousemove", evt => {
+    const rect = svgEl.getBoundingClientRect();
+    const relX = ((evt.clientX - rect.left) / rect.width) * W;
+    const frac = Math.max(0, Math.min(1, (relX - pad.left) / cw));
+    const idx = Math.round(frac * (rows.length - 1));
+    const row = rows[idx];
+    const cx = xPos(idx);
+    xhair.setAttribute("x1", cx.toFixed(1));
+    xhair.setAttribute("x2", cx.toFixed(1));
+    xhair.style.display = "block";
+
+    let html = `<div class="tt-date">${row[0]}</div>`;
+    for (const s of opts.leftSeries) {
+      const v = s.get(row);
+      html += `<div class="tt-row"><span style="color:${s.color}">${esc(s.label)}</span><span class="mono">${v == null ? "—" : (s.fmt ? s.fmt(v) : v.toFixed(1))}</span></div>`;
+    }
+    if (opts.rightSeries) {
+      const rv = opts.rightSeries.get(row);
+      html += `<div class="tt-row"><span style="color:#cbd5e1">${esc(opts.rightSeries.label)}</span><span class="mono">${rv == null ? "—" : (opts.rightSeries.fmt ? opts.rightSeries.fmt(rv) : rv.toFixed(1))}</span></div>`;
+    }
+    tt.innerHTML = html;
+    tt.style.display = "block";
+    const left = Math.min(window.innerWidth - 210, evt.clientX + 14);
+    const top = Math.max(12, evt.clientY - 14);
+    tt.style.left = left + "px";
+    tt.style.top = top + "px";
+  });
+
+  zone.addEventListener("mouseleave", () => {
+    xhair.style.display = "none";
+    tt.style.display = "none";
+  });
+}
+
+/* ---------------- RENDER SECTIONS ---------------- */
+function renderHeaderAndKpis() {
+  const m = DATA.meta || {};
+  const s = DATA.summary;
+  const u = DATA.ubs;
+  const reg = s.regime || { label: "Neutral", pill: "pill-neutral" };
+
+  const pill = document.getElementById("hdrRegimePill");
+  pill.className = "pill " + reg.pill;
+  pill.textContent = reg.label;
+
+  document.getElementById("hdrSubline").innerHTML =
+    `Market close <b>${esc(s.as_of)}</b> &middot; CFTC TFF <b>${esc(s.cftc_as_of)}</b> &middot; ` +
+    `${m.series_count || 33} live feeds &middot; Updated <b>${esc(m.generated_at_hkt || m.generated_at_utc)}</b>`;
+
+  document.getElementById("footerLeft").innerHTML =
+    `Zero-dependency offline-capable dashboard &middot; Live CFTC TFF (${esc(s.cftc_as_of)}) + Market Close (${esc(s.as_of)}) &middot; Built ${esc(m.generated_at_hkt)}.`;
+
+  const kpis = [
+    {
+      lbl: "Composite Score",
+      pill: reg,
+      val: `${fmtNum(s.comp_score, 1)}<span style="font-size:13px;color:var(--text-muted)">/100</span>`,
+      sub: `Z: <b class="mono">${fmtSigned(s.comp_z, 2, "σ")}</b> &middot; ${fmtNum(s.comp_pct5y, 0)}th pct 5Y (${fmtSigned(s.comp_score_1w_chg, 1)} WoW)`,
+    },
+    {
+      lbl: "Sys vs. Disc Split",
+      pill: { label: s.sys_z < s.disc_z ? "Sys Washed" : "Sys Leading", pill: s.sys_z < -1 ? "pill-ok" : "pill-cool" },
+      val: `<span class="${s.sys_z < 0 ? 'neg' : 'pos'}">${fmtSigned(s.sys_z, 2, "σ")}</span> <span style="font-size:13px;color:var(--text-muted)">/</span> <span class="${s.disc_z >= 0 ? 'pos' : 'neg'}">${fmtSigned(s.disc_z, 2, "σ")}</span>`,
+      sub: `Systematic vs. Discretionary Z-Score (DB split)`,
+    },
+    {
+      lbl: "10% Vol-Control",
+      pill: { label: `${fmtNum(s.vol_ctrl_pct5y, 0)}th pct 5Y`, pill: s.vol_ctrl_alloc < 45 ? "pill-ok" : (s.vol_ctrl_alloc > 90 ? "pill-alert" : "pill-cool") },
+      val: `${fmtNum(s.vol_ctrl_alloc, 1)}%`,
+      sub: `SPX RV20 <b>${fmtNum(s.rv20, 1)}%</b> &middot; CTA <b>${fmtSigned(s.cta_signal, 1, "%")}</b>`,
+    },
+    {
+      lbl: "UBS 4M Recovery",
+      pill: { label: u.irs_4m < 0 ? "Sell Rallies" : (u.irs_4m > 25 ? "Bullish" : "Neutral"), pill: u.irs_4m < 0 ? "pill-alert" : (u.irs_4m > 25 ? "pill-ok" : "pill-warn") },
+      val: `<span class="${u.irs_4m >= 0 ? 'pos' : 'neg'}">${fmtSigned(u.irs_4m, 1, "%")}</span>`,
+      sub: `2M <b>${fmtSigned(u.irs_2m, 1, "%")}</b> &middot; NDX 50D-200D <b>${fmtSigned(u.ndx_dc[3], 2, "%")}</b>`,
+    },
+    {
+      lbl: "S&P 500 & VIX",
+      pill: { label: `VIX ${fmtNum(s.vix, 1)}`, pill: s.vix >= 25 ? "pill-alert" : (s.vix >= 20 ? "pill-warn" : "pill-ok") },
+      val: fmtNum(s.spx, 0),
+      sub: `1W <b class="${s.spx_1w_pct >= 0 ? 'pos' : 'neg'}">${fmtSigned(s.spx_1w_pct, 2, "%")}</b> &middot; 52W DD <b>${fmtSigned(s.spx_dd_52w, 1, "%")}</b>`,
+    },
+  ];
+
+  document.getElementById("kpiGrid").innerHTML = kpis.map(k => `
+    <div class="kpi">
+      <div class="kpi-top">
+        <span class="kpi-lbl">${esc(k.lbl)}</span>
+        <span class="pill ${k.pill.pill}">${esc(k.pill.label)}</span>
+      </div>
+      <div class="kpi-val">${k.val}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>
+  `).join("");
+}
+
+function renderOverviewTab() {
+  const rows = filterByTf(DATA.daily);
+  const s = DATA.summary;
+
+  if (state.compMode === "score") {
+    renderLineChart("chartComposite", {
+      rows,
+      height: 300,
+      yMin: 0,
+      yMax: 100,
+      yFmt: v => v.toFixed(0),
+      bands: [
+        { from: 0, to: 25, fill: "rgba(16,185,129,0.08)" },
+        { from: 75, to: 100, fill: "rgba(244,63,94,0.08)" },
+      ],
+      refLines: [{ y: 50, color: cssVar("--text-muted") }],
+      leftSeries: [
+        { label: "Composite Score", color: cssVar("--accent"), width: 2.3, get: r => r[11], fmt: v => v.toFixed(1) + "/100" },
+      ],
+      rightSeries: { label: "S&P 500", color: cssVar("--text-muted"), dash: "3,2", get: r => r[1], fmt: v => fmtNum(v, 0) },
+    });
+    document.getElementById("legendComposite").innerHTML = `
+      <div class="leg-items">
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>Composite Positioning (0&ndash;100)</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--text-muted)"></span>S&amp;P 500 (Right)</span>
+      </div>
+      <span>&lt;25 Washed-Out (Green) &middot; &gt;75 Stretched (Red)</span>`;
+  } else {
+    renderLineChart("chartComposite", {
+      rows,
+      height: 300,
+      yMin: -2.6,
+      yMax: 2.6,
+      yFmt: v => fmtSigned(v, 1, "σ"),
+      refLines: [{ y: 0, color: cssVar("--text-muted") }],
+      leftSeries: [
+        { label: "Systematic Z", color: cssVar("--violet"), width: 2.2, get: r => r[13], fmt: v => fmtSigned(v, 2, "σ") },
+        { label: "Discretionary Z", color: cssVar("--emerald"), width: 2.2, get: r => r[14], fmt: v => fmtSigned(v, 2, "σ") },
+        { label: "Composite Z", color: cssVar("--accent"), width: 1.8, get: r => r[12], fmt: v => fmtSigned(v, 2, "σ") },
+      ],
+      rightSeries: { label: "S&P 500", color: cssVar("--text-muted"), dash: "3,2", get: r => r[1], fmt: v => fmtNum(v, 0) },
+    });
+    document.getElementById("legendComposite").innerHTML = `
+      <div class="leg-items">
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--violet)"></span>Systematic Z</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--emerald)"></span>Discretionary Z</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>Composite Z</span>
+      </div>
+      <span>Positive = Overweight &middot; Negative = Underweight</span>`;
+  }
+
+  // 8-Pillar Z bars
+  document.getElementById("splitBadge").textContent = `Gap: ${fmtSigned((s.disc_z || 0) - (s.sys_z || 0), 2, "σ")}`;
+  const pz = s.pillar_z || {};
+  const pillars = [
+    { lbl: "CTA Trend Following (Sys)", val: pz.cta },
+    { lbl: "10% Vol-Control Alloc (Sys)", val: pz.vol_ctrl },
+    { lbl: "VIX Term Contango (Sys)", val: pz.vix_term },
+    { lbl: "VIX Futures Short-Vol (Sys)", val: pz.vix_carry },
+    { lbl: "CFTC Leveraged Funds (Disc)", val: pz.cftc_lm },
+    { lbl: "CFTC Asset Managers (Disc)", val: pz.cftc_am },
+    { lbl: "3x ETF Retail Bull Share (Disc)", val: pz.retail_lev },
+    { lbl: "HYG/LQD Credit Appetite (Disc)", val: pz.credit },
+  ];
+  document.getElementById("pillarZBars").innerHTML = pillars.map(p => {
+    const v = p.val || 0;
+    const pct = Math.max(4, Math.min(96, ((v + 2.5) / 5.0) * 100));
+    const col = v <= -1.0 ? "var(--rose)" : (v >= 1.0 ? "var(--emerald)" : "var(--accent)");
+    return `
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span>${esc(p.lbl)}</span>
+          <span class="mono" style="font-weight:700;color:${col}">${fmtSigned(v, 2, "σ")}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${col}"></div></div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("regimeInsightBox").innerHTML =
+    `<b>Regime Readout (${esc(s.regime.label)}):</b> Composite positioning sits at <b>${fmtNum(s.comp_score, 1)}/100</b> (${fmtSigned(s.comp_z, 2, "σ")}, ${fmtNum(s.comp_pct5y, 0)}th pct 5Y). ` +
+    `Systematic strategies (${fmtSigned(s.sys_z, 2, "σ")}) vs. Discretionary/Futures (${fmtSigned(s.disc_z, 2, "σ")}) show ` +
+    `${Math.abs((s.disc_z || 0) - (s.sys_z || 0)) >= 1.0 ? "a wide mechanical-vs-fundamental divergence" : "broad alignment across investor cohorts"}.`;
+
+  // Scorecard table
+  document.getElementById("scorecardBody").innerHTML = (DATA.scorecard || []).map(r => `
+    <tr>
+      <td style="font-weight:600;color:var(--text-dim);white-space:nowrap;">${esc(r.pillar)}</td>
+      <td><div style="font-weight:700;">${esc(r.label)}</div><div style="font-size:11px;color:var(--text-muted);">${esc(r.detail)}</div></td>
+      <td class="num mono" style="font-weight:700;white-space:nowrap;">${esc(r.display_val)}</td>
+      <td><span class="pill ${r.signal.pill}">${esc(r.signal.label)}</span></td>
+    </tr>
+  `).join("");
+
+  // Desk Consensus bars
+  const desk = getDeskBenchmarks();
+  document.getElementById("deskBars").innerHTML = Object.values(desk).map(d => {
+    const n = Math.max(3, Math.min(98, Number(d.norm || 50)));
+    const col = n <= 25 ? "var(--emerald)" : (n >= 75 ? "var(--rose)" : "var(--accent)");
+    return `
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span><b>${esc(d.label)}</b> <span style="font-size:11px;color:var(--text-muted)">(${esc(d.date)})</span></span>
+          <span class="mono" style="font-weight:700;color:${col}">${esc(d.val)}${esc(d.unit)}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${n}%;background:${col}"></div></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${esc(d.note)}</div>
+      </div>`;
+  }).join("");
+}
+
+function renderSystematicTab() {
+  const rows = filterByTf(DATA.daily);
+  const s = DATA.summary;
+
+  document.getElementById("badgeVolCtrl").textContent = `${fmtNum(s.vol_ctrl_alloc, 1)}% (${fmtNum(s.vol_ctrl_pct5y, 0)}th pct)`;
+  renderLineChart("chartVolCtrl", {
+    rows,
+    yMin: 0,
+    yFmt: v => v.toFixed(0) + "%",
+    leftSeries: [
+      { label: "10% Vol-Control", color: cssVar("--accent"), width: 2.3, get: r => r[7], fmt: v => v.toFixed(1) + "%" },
+      { label: "SPX 20D RV", color: cssVar("--rose"), width: 1.7, get: r => r[5], fmt: v => v.toFixed(1) + "%" },
+      { label: "SPX 60D RV", color: cssVar("--amber"), width: 1.6, get: r => r[6], fmt: v => v.toFixed(1) + "%" },
+    ],
+  });
+
+  document.getElementById("badgeCta").textContent = `${fmtSigned(s.cta_signal, 1, "%")} (${fmtNum(s.cta_pct5y, 0)}th pct)`;
+  renderLineChart("chartCta", {
+    rows,
+    yMin: -100,
+    yMax: 100,
+    yFmt: v => fmtSigned(v, 0, "%"),
+    refLines: [{ y: 0, color: cssVar("--text-muted") }],
+    leftSeries: [
+      { label: "CTA Trend Signal", color: cssVar("--violet"), width: 2.3, get: r => r[8], fmt: v => fmtSigned(v, 1, "%") },
+    ],
+    rightSeries: { label: "S&P 500", color: cssVar("--text-muted"), dash: "3,2", get: r => r[1], fmt: v => fmtNum(v, 0) },
+  });
+
+  const pv = s.cta_pivots || {};
+  document.getElementById("ctaPivotSummary").textContent =
+    `SPX ${fmtNum(s.spx, 0)} vs 20D ${fmtNum(pv.spx_short_20d, 0)} / 50D ${fmtNum(pv.spx_med_50d, 0)} / 200D ${fmtNum(pv.spx_long_200d, 0)}`;
+
+  // Pivot table
+  const pivotRows = [
+    ["SPX Short-Term (20D EMA)", s.spx, pv.spx_short_20d],
+    ["SPX Medium-Term (50D EMA)", s.spx, pv.spx_med_50d],
+    ["SPX Medium-Long (100D EMA)", s.spx, pv.spx_med_100d],
+    ["SPX Long-Term (200D SMA)", s.spx, pv.spx_long_200d],
+    ["NDX Short-Term (20D EMA)", s.ndx, pv.ndx_short_20d],
+    ["NDX Long-Term (200D SMA)", s.ndx, pv.ndx_long_200d],
+  ];
+  document.getElementById("pivotTableWrap").innerHTML = `
+    <table>
+      <thead><tr><th>CTA Trigger Level</th><th class="num">Spot</th><th class="num">Pivot</th><th class="num">Gap</th><th>Status</th></tr></thead>
+      <tbody>${pivotRows.map(([lbl, spot, lvl]) => {
+        const gap = lvl ? ((spot / lvl) - 1) * 100 : 0;
+        return `<tr>
+          <td>${esc(lbl)}</td>
+          <td class="num mono">${fmtNum(spot, 1)}</td>
+          <td class="num mono">${fmtNum(lvl, 1)}</td>
+          <td class="num mono ${gap >= 0 ? 'pos' : 'neg'}">${fmtSigned(gap, 2, "%")}</td>
+          <td><span class="pill ${gap >= 0 ? 'pill-ok' : 'pill-alert'}">${gap >= 0 ? "Above (Long)" : "Below (Sell)"}</span></td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table>`;
+
+  renderCtaFlowGrid();
+  updateVolSim();
+
+  // VIX Term Structure
+  document.getElementById("badgeVixTerm").textContent =
+    `VIX/VIX3M: ${fmtNum(s.vix_ratio, 3)}x · IV-RV20: ${fmtSigned(s.iv_rv_spread, 1)}`;
+  renderLineChart("chartVixTerm", {
+    rows,
+    height: 215,
+    yFmt: v => v.toFixed(0),
+    leftSeries: [
+      { label: "VIX Spot", color: cssVar("--rose"), width: 2.1, get: r => r[2], fmt: v => v.toFixed(1) },
+      { label: "VIX3M", color: cssVar("--accent"), width: 1.9, get: r => r[3], fmt: v => v.toFixed(1) },
+      { label: "SPX 20D RV", color: cssVar("--amber"), width: 1.6, get: r => r[5], fmt: v => v.toFixed(1) + "%" },
+    ],
+  });
+  document.getElementById("vixSkewFooter").textContent =
+    `CBOE SKEW: ${fmtNum(s.skew, 1)} · VIX ${fmtNum(s.vix, 1)} vs VIX3M ${fmtNum(s.vix3m, 1)} (${s.vix_ratio > 1 ? "Backwardation / Stress" : "Contango / Normal"})`;
+}
+
+function renderCtaFlowGrid() {
+  const s = DATA.summary;
+  // Scale illustrative CTA flows dynamically around current CTA trend positioning
+  const baseScale = s.cta_signal < -20 ? 1.0 : (s.cta_signal > 40 ? 0.6 : 0.85);
+  const scenarios = state.ctaHorizon === "1w"
+    ? [
+        { name: "Up Tape (+2σ)", flow: Math.round(32 * baseScale + (s.cta_signal < 0 ? 14 : -10)), note: "Reclaims short/med pivots; short covering" },
+        { name: "Flat Tape (0σ)", flow: Math.round(6 * baseScale + (s.cta_signal < -30 ? 8 : -2)), note: "Modest drift / vol-decay rebalancing" },
+        { name: "Down Tape (-2σ)", flow: Math.round(-28 * baseScale - (s.cta_signal > 20 ? 22 : 6)), note: "Presses short triggers / deleverages longs" },
+      ]
+    : [
+        { name: "Up Tape (+2σ / 1M)", flow: Math.round(78 * baseScale + (s.cta_signal < 0 ? 28 : -20)), note: "Full trend flip + 200D reclaim buying" },
+        { name: "Flat Tape (0σ / 1M)", flow: Math.round(18 * baseScale + (s.cta_signal < -30 ? 14 : -6)), note: "Gradual normalization as vol rolls off" },
+        { name: "Down Tape (-2σ / 1M)", flow: Math.round(-64 * baseScale - (s.cta_signal > 20 ? 36 : 10)), note: "Deep systematic supply across SPX/NDX" },
+      ];
+  document.getElementById("ctaFlowGrid").innerHTML = `
+    <div class="grid-3" style="margin-bottom:0;">
+      ${scenarios.map(sc => `
+        <div class="subcard">
+          <div style="font-size:11px;color:var(--text-muted);font-weight:700;">${esc(sc.name)}</div>
+          <div class="mono ${sc.flow >= 0 ? 'pos' : 'neg'}" style="font-size:18px;font-weight:800;margin:3px 0;">${sc.flow >= 0 ? '+' : ''}$${sc.flow}B</div>
+          <div style="font-size:11px;color:var(--text-dim);">${esc(sc.note)}</div>
+        </div>`).join("")}
+    </div>`;
+}
+
+function updateVolSim() {
+  const move = parseFloat(document.getElementById("simDailyMove").value);
+  const days = parseInt(document.getElementById("simHorizon").value, 10);
+  const aum = parseFloat(document.getElementById("simAum").value);
+  document.getElementById("simDailyMoveVal").textContent = move.toFixed(1) + "%";
+  document.getElementById("simHorizonVal").textContent = days + "d";
+  document.getElementById("simAumVal").textContent = "$" + aum.toFixed(0) + "B";
+
+  const rets = (DATA.spx_rets_65 || []).slice();
+  if (rets.length < 20) return;
+  for (let i = 0; i < days; i++) {
+    rets.push((i % 2 === 0 ? 1 : -1) * move);
+  }
+  const stdev = arr => {
+    const mu = arr.reduce((a, b) => a + b, 0) / arr.length;
+    const v = arr.reduce((a, b) => a + (b - mu) ** 2, 0) / (arr.length - 1);
+    return Math.sqrt(Math.max(0, v)) * Math.sqrt(252);
+  };
+  const projRv20 = stdev(rets.slice(-20));
+  const projRv60 = stdev(rets.slice(-60));
+  const effVol = Math.max(projRv20, projRv60);
+  const projAlloc = Math.max(15, Math.min(150, (10.0 / effVol) * 100.0));
+  const curAlloc = DATA.summary.vol_ctrl_alloc || 50;
+  const deltaAlloc = projAlloc - curAlloc;
+  const estFlow = (deltaAlloc / 100.0) * aum;
+
+  document.getElementById("simOutputs").innerHTML = `
+    <div class="subcard">
+      <div style="font-size:11px;color:var(--text-muted);font-weight:700;">PROJECTED RV20 / RV60</div>
+      <div class="mono" style="font-size:17px;font-weight:800;margin-top:3px;">${projRv20.toFixed(1)}% <span style="color:var(--text-muted);font-size:12px;">/ ${projRv60.toFixed(1)}%</span></div>
+      <div style="font-size:11px;color:var(--text-dim);">Current: ${fmtNum(DATA.summary.rv20, 1)}% / ${fmtNum(DATA.summary.rv60, 1)}%</div>
+    </div>
+    <div class="subcard">
+      <div style="font-size:11px;color:var(--text-muted);font-weight:700;">TARGET EQUITY ALLOC</div>
+      <div class="mono ${deltaAlloc >= 0 ? 'pos' : 'neg'}" style="font-size:17px;font-weight:800;margin-top:3px;">${projAlloc.toFixed(1)}% (${fmtSigned(deltaAlloc, 1, "pp")})</div>
+      <div style="font-size:11px;color:var(--text-dim);">Current 10% Vol-Control: ${fmtNum(curAlloc, 1)}%</div>
+    </div>
+    <div class="subcard">
+      <div style="font-size:11px;color:var(--text-muted);font-weight:700;">IMPLIED MECHANICAL FLOW</div>
+      <div class="mono ${estFlow >= 0 ? 'pos' : 'neg'}" style="font-size:17px;font-weight:800;margin-top:3px;">${estFlow >= 0 ? '+' : ''}$${estFlow.toFixed(1)}B</div>
+      <div style="font-size:11px;color:var(--text-dim);">On $${aum.toFixed(0)}B modeled vol-target AUM</div>
+    </div>`;
+}
+
+function renderUbsTab() {
+  const u = DATA.ubs;
+  const s = DATA.summary;
+  const rows = filterByTf(u.irs_series || []);
+
+  const badge = document.getElementById("badgeUbsIrs");
+  badge.className = "pill " + (u.irs_4m < 0 ? "pill-alert" : (u.irs_4m > 25 ? "pill-ok" : "pill-warn"));
+  badge.textContent = `4M: ${fmtSigned(u.irs_4m, 1, "%")} · 2M: ${fmtSigned(u.irs_2m, 1, "%")}`;
+
+  renderLineChart("chartUbsIrs", {
+    rows,
+    height: 300,
+    yFmt: v => fmtSigned(v, 0, "%"),
+    bands: [
+      { from: -30, to: 0, fill: "rgba(244,63,94,0.08)" },
+      { from: 25, to: 45, fill: "rgba(16,185,129,0.08)" },
+    ],
+    refLines: [
+      { y: 0, color: cssVar("--rose") },
+      { y: 25, color: cssVar("--emerald") },
+    ],
+    leftSeries: [
+      { label: "4M Score (84D)", color: cssVar("--accent"), width: 2.3, get: r => r[3], fmt: v => fmtSigned(v, 1, "%") },
+      { label: "2M Score (42D)", color: cssVar("--amber"), width: 1.9, get: r => r[2], fmt: v => fmtSigned(v, 1, "%") },
+    ],
+    rightSeries: { label: "S&P 500", color: cssVar("--text-muted"), dash: "3,2", get: r => r[1], fmt: v => fmtNum(v, 0) },
+  });
+
+  // Death Cross Monitor
+  const spxDc = u.spx_dc, ndxDc = u.ndx_dc;
+  const minSpread = Math.min(spxDc[3], ndxDc[3]);
+  const dcBadge = document.getElementById("ubsDcBadge");
+  if (minSpread < 0) { dcBadge.className = "pill pill-alert"; dcBadge.textContent = "Death Cross Active"; }
+  else if (minSpread < 1.0) { dcBadge.className = "pill pill-alert"; dcBadge.textContent = "On Verge (<1%)"; }
+  else if (minSpread < 2.5) { dcBadge.className = "pill pill-warn"; dcBadge.textContent = "Narrowing"; }
+  else { dcBadge.className = "pill pill-ok"; dcBadge.textContent = "Healthy Spread"; }
+
+  const dcItems = [
+    { lbl: "Nasdaq-100 (50D vs 200D)", spread: ndxDc[3], prev: ndxDc[4], spot: ndxDc[0], m200: ndxDc[2] },
+    { lbl: "S&P 500 (50D vs 200D)", spread: spxDc[3], prev: spxDc[4], spot: spxDc[0], m200: spxDc[2] },
+  ];
+  document.getElementById("ubsDcBars").innerHTML = dcItems.map(item => {
+    const pct = Math.max(4, Math.min(96, ((item.spread + 4) / 14) * 100));
+    const col = item.spread < 1.0 ? "var(--rose)" : (item.spread < 2.5 ? "var(--amber)" : "var(--emerald)");
+    return `
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span>${esc(item.lbl)}</span>
+          <span class="mono" style="font-weight:700;color:${col}">${fmtSigned(item.spread, 2, "%")} <span style="color:var(--text-muted);font-weight:400;">(20d ago ${fmtSigned(item.prev, 2, "%")})</span></span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${col}"></div></div>
+      </div>`;
+  }).join("");
+  document.getElementById("ubsDcNote").textContent =
+    `NDX spot ${fmtNum(ndxDc[0], 0)} vs 200D ${fmtNum(ndxDc[2], 0)}; SPX spot ${fmtNum(spxDc[0], 0)} vs 200D ${fmtNum(spxDc[2], 0)}. Simultaneous SPX+NDX death crosses are rare institutional CTA sell catalysts.`;
+
+  document.getElementById("ubsRpRatio").textContent = `${fmtNum(u.rp_vol_ratio, 2)}x`;
+  document.getElementById("ubsRpVols").innerHTML =
+    `<span>SPX 20D RV: <b class="${s.rv20 > 20 ? 'neg' : ''}">${fmtNum(s.rv20, 1)}%</b></span>` +
+    `<span>TLT 20D RV: <b>${fmtNum(u.tlt_rv20, 1)}%</b></span>`;
+  document.getElementById("ubsTapeRatio").innerHTML =
+    `<span class="pos">${u.dip_buys_20d} Dip-Buys</span> / <span class="neg">${u.rally_fades_20d} Rally-Fades</span>`;
+
+  // 3-Column UBS Internals Scorecard
+  const cols = [
+    {
+      title: "Bearish / Cautionary Internals",
+      pill: "pill-alert",
+      tag: "Watchlist",
+      items: [
+        `<b>4M Intraday Recovery Score (${fmtSigned(u.irs_4m, 1, "%")}):</b> ${u.irs_4m < 0 ? "Negative territory indicates investors selling into strength rather than accumulating dips." : "Currently positive; watch for drops below +15%."}`,
+        `<b>Death-Cross Compression:</b> NDX 50D-200D at <b>${fmtSigned(ndxDc[3], 2, "%")}</b> &amp; SPX at <b>${fmtSigned(spxDc[3], 2, "%")}</b> &mdash; key CTA regime threshold.`,
+        `<b>Risk Parity Equity Vol Stress:</b> SPX/TLT 20D vol ratio at <b>${fmtNum(u.rp_vol_ratio, 2)}x</b> keeps multi-asset equity weights constrained.`,
+      ],
+    },
+    {
+      title: "Mixed / Neutral Internals",
+      pill: "pill-warn",
+      tag: "Monitor",
+      items: [
+        `<b>2M Fast Recovery Score (${fmtSigned(u.irs_2m, 1, "%")}):</b> Tracks near-term tactical tape quality (${u.dip_buys_20d} dip-buy vs ${u.rally_fades_20d} fade sessions over 20D).`,
+        `<b>Options Term &amp; Hedging:</b> VIX/VIX3M at <b>${fmtNum(s.vix_ratio, 3)}x</b>, SKEW <b>${fmtNum(s.skew, 1)}</b>, IV&minus;RV20 <b>${fmtSigned(s.iv_rv_spread, 1)}</b>.`,
+        `<b>Retail &amp; Foreign Real-Money:</b> Track UBS RMM Flow &amp; foreign-listed US ETF flows (8&times; multiplier) alongside 3x ETF bull share (${fmtNum(s.retail_bull_share, 1)}%).`,
+      ],
+    },
+    {
+      title: "Supportive / Asymmetric Buffers",
+      pill: "pill-ok",
+      tag: "Tailwinds",
+      items: [
+        `<b>Systematic Positioning Reset:</b> Vol-Control (${fmtNum(s.vol_ctrl_alloc, 1)}%) &amp; CTA (${fmtSigned(s.cta_signal, 1, "%")}) leave substantial mechanical re-leveraging capacity once vol cools.`,
+        `<b>Institutional / PB Dry Powder:</b> Light prime brokerage net leverage creates upside convexity if fundamentals hold.`,
+        `<b>Corporate Buyback &amp; Rebalance Windows:</b> Monitor S&amp;P 500 open buyback windows and month/quarter-end pension &amp; TDF rebalancing.`,
+      ],
+    },
+  ];
+  document.getElementById("ubsScorecardGrid").innerHTML = cols.map(c => `
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">${esc(c.title)}</h3>
+        <span class="pill ${c.pill}">${esc(c.tag)}</span>
+      </div>
+      <ul class="strat-list">${c.items.map(i => `<li style="margin-bottom:6px;">${i}</li>`).join("")}</ul>
+    </div>
+  `).join("");
+}
+
+function renderCftcTab() {
+  const key = state.cftcContract;
+  const rows = filterByTf((DATA.cftc_weekly || {})[key] || []);
+  const cs = (DATA.cftc_summary || {})[key] || {};
+
+  renderLineChart("chartCftc", {
+    rows,
+    height: 300,
+    yFmt: v => fmtSigned(v, 0, "%"),
+    refLines: [{ y: 0, color: cssVar("--text-muted") }],
+    leftSeries: [
+      { label: "Asset Managers % OI", color: cssVar("--accent"), width: 2.3, get: r => r[1], fmt: v => fmtSigned(v, 1, "%") },
+      { label: "Leveraged Funds % OI", color: cssVar("--rose"), width: 2.1, get: r => r[2], fmt: v => fmtSigned(v, 1, "%") },
+      { label: "Non-Reportables % OI", color: cssVar("--emerald"), width: 1.7, get: r => r[3], fmt: v => fmtSigned(v, 1, "%") },
+    ],
+  });
+  document.getElementById("cftcChartNote").textContent =
+    `${key} (${cs.date || "—"}): AM ${fmtSigned(cs.am_pct, 1, "%")} (${fmtNum(cs.am_pct10y, 0)}th pct 10Y) vs LM ${fmtSigned(cs.lm_pct, 1, "%")} (${fmtNum(cs.lm_pct10y, 0)}th pct 10Y)`;
+
+  document.getElementById("cftcTableSub").textContent = `CFTC TFF Futures-Only report as of ${DATA.summary.cftc_as_of} (10Y percentiles across ~550 weeks)`;
+  const names = { ES: "E-Mini S&P 500 (ES)", NQ: "Nasdaq-100 Mini (NQ)", RTY: "Russell 2000 (RTY)", VIX: "CBOE VIX Futures" };
+  document.getElementById("cftcTableBody").innerHTML = ["ES", "NQ", "RTY", "VIX"].map(k => {
+    const r = (DATA.cftc_summary || {})[k];
+    if (!r) return "";
+    return `
+      <tr>
+        <td style="font-weight:700;">${esc(names[k])}</td>
+        <td class="num mono">${Number(r.oi).toLocaleString()}</td>
+        <td class="num mono ${r.am_pct >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${fmtSigned(r.am_pct, 2, "%")}</td>
+        <td class="num mono ${r.am_1w_chg >= 0 ? 'pos' : 'neg'}">${fmtSigned(r.am_1w_chg, 2, "pp")}</td>
+        <td class="num mono">${fmtNum(r.am_pct10y, 1)}%</td>
+        <td class="num mono ${r.lm_pct >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${fmtSigned(r.lm_pct, 2, "%")}</td>
+        <td class="num mono ${r.lm_1w_chg >= 0 ? 'pos' : 'neg'}">${fmtSigned(r.lm_1w_chg, 2, "pp")}</td>
+        <td class="num mono">${fmtNum(r.lm_pct10y, 1)}%</td>
+        <td class="num mono">${fmtSigned(r.nr_pct, 2, "%")}</td>
+      </tr>`;
+  }).join("");
+}
+
+function renderRetailTab() {
+  const rows = filterByTf(DATA.daily);
+  const s = DATA.summary;
+
+  document.getElementById("badgeRetail").textContent = `${fmtNum(s.retail_bull_share, 1)}% (${fmtNum(s.retail_bull_pct5y, 0)}th pct 5Y)`;
+  renderLineChart("chartRetail", {
+    rows,
+    yMin: 30,
+    yMax: 95,
+    yFmt: v => v.toFixed(0) + "%",
+    refLines: [{ y: 50, color: cssVar("--text-muted") }, { y: 75, color: cssVar("--rose") }],
+    leftSeries: [
+      { label: "3x Bull Share (10D MA)", color: cssVar("--emerald"), width: 2.2, get: r => r[9], fmt: v => v.toFixed(1) + "%" },
+    ],
+    rightSeries: { label: "S&P 500", color: cssVar("--text-muted"), dash: "3,2", get: r => r[1], fmt: v => fmtNum(v, 0) },
+  });
+
+  document.getElementById("badgeBreadth").textContent = `RSP/SPY: ${fmtNum(s.rsp_spy, 2)} · HYG/LQD: ${fmtNum(s.hyg_lqd, 2)}`;
+  renderLineChart("chartBreadth", {
+    rows,
+    yFmt: v => v.toFixed(1),
+    leftSeries: [
+      { label: "RSP/SPY x100", color: cssVar("--teal"), width: 2.2, get: r => r[10], fmt: v => v.toFixed(2) },
+    ],
+    rightSeries: { label: "S&P 500", color: cssVar("--text-muted"), dash: "3,2", get: r => r[1], fmt: v => fmtNum(v, 0) },
+  });
+}
+
+function renderSectorsTab() {
+  const list = (DATA.sectors || []).slice();
+  const { key, dir } = state.sectorSort;
+  list.sort((a, b) => {
+    const va = a[key], vb = b[key];
+    if (typeof va === "string") return va.localeCompare(vb) * dir;
+    return ((va || 0) - (vb || 0)) * dir;
+  });
+
+  document.getElementById("sectorTableBody").innerHTML = list.map(s => `
+    <tr>
+      <td class="mono" style="font-weight:800;color:var(--accent);">${esc(s.ticker)}</td>
+      <td style="font-weight:600;">${esc(s.name)}</td>
+      <td class="num mono">$${fmtNum(s.price, 2)}</td>
+      <td class="num mono ${s.r1w >= 0 ? 'pos' : 'neg'}">${fmtSigned(s.r1w, 2, "%")}</td>
+      <td class="num mono ${s.r1m >= 0 ? 'pos' : 'neg'}">${fmtSigned(s.r1m, 2, "%")}</td>
+      <td class="num mono ${s.r3m >= 0 ? 'pos' : 'neg'}">${fmtSigned(s.r3m, 2, "%")}</td>
+      <td class="num mono ${s.rel1m >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${fmtSigned(s.rel1m, 2, "%")}</td>
+      <td class="num mono">${s.rv20 != null ? fmtNum(s.rv20, 1) + "%" : "—"}</td>
+      <td class="num mono">${fmtNum(s.pos52, 0)}%</td>
+      <td style="font-size:12px;">${esc(s.gs_flow)}</td>
+      <td><span class="pill pill-neutral">${esc(s.desk_tag)}</span></td>
+    </tr>
+  `).join("");
+}
+
+function renderStrategistsTab() {
+  const list = DATA.strategists || [];
+  const houses = [{ id: "ALL", label: `All ${list.length} Houses` }, ...list.map(x => ({ id: x.id, label: x.firm }))];
+  document.getElementById("houseFilterBar").innerHTML = houses.map(h => `
+    <button class="tab-btn ${state.houseFilter === h.id ? 'active' : ''}" data-house="${esc(h.id)}">${esc(h.label)}</button>
+  `).join("");
+
+  document.querySelectorAll("#houseFilterBar button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.houseFilter = btn.dataset.house;
+      renderStrategistsTab();
+    });
+  });
+
+  const shown = state.houseFilter === "ALL" ? list : list.filter(x => x.id === state.houseFilter);
+  document.getElementById("strategistCards").innerHTML = shown.map(h => `
+    <div class="strat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div>
+          <h3 style="margin:0;font-size:15px;font-weight:800;">${esc(h.firm)}</h3>
+          <div style="font-size:11.5px;color:var(--text-muted);">${esc(h.leads)}</div>
+        </div>
+        <span class="pill pill-cool">${esc(h.cadence)}</span>
+      </div>
+      <div style="font-size:12px;"><b>Flagship:</b> ${esc(h.flagship)}</div>
+      <div style="font-size:12px;color:var(--text-dim);"><b>Data Edge:</b> ${esc(h.edge)}</div>
+      <ul class="strat-list">${(h.metrics || []).map(m => `<li>${esc(m)}</li>`).join("")}</ul>
+      <div class="subcard" style="font-size:11.5px;">
+        <div><b>Trigger:</b> ${esc(h.threshold)}</div>
+        <div style="margin-top:4px;color:var(--text-dim);"><b>Latest / Proxy:</b> ${esc(h.proxy)}</div>
+      </div>
+    </div>
+  `).join("");
+
+  document.getElementById("methodTableBody").innerHTML = list.map(h => `
+    <tr>
+      <td><b>${esc(h.firm)}</b><div style="font-size:11px;color:var(--text-muted);">${esc(h.leads)}</div></td>
+      <td>${esc(h.flagship)}</td>
+      <td style="color:var(--text-dim);">${esc(h.edge)}</td>
+      <td>${esc(h.threshold)}</td>
+      <td style="white-space:nowrap;">${esc(h.cadence)}</td>
+      <td style="color:var(--accent);">${esc(h.proxy)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderActiveTab() {
+  if (state.tab === "overview") renderOverviewTab();
+  else if (state.tab === "systematic") renderSystematicTab();
+  else if (state.tab === "ubs") renderUbsTab();
+  else if (state.tab === "cftc") renderCftcTab();
+  else if (state.tab === "retail") renderRetailTab();
+  else if (state.tab === "sectors") renderSectorsTab();
+  else if (state.tab === "strategists") renderStrategistsTab();
+}
+
+function renderEverything() {
+  renderHeaderAndKpis();
+  renderActiveTab();
+}
+
+/* ---------------- CSV EXPORT ---------------- */
+function exportCsv() {
+  const cols = DATA.daily_cols || [];
+  const rows = [cols.join(",")];
+  for (const r of (DATA.daily || [])) {
+    rows.push(r.map(v => v == null ? "" : v).join(","));
+  }
+  const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `us_equity_positioning_${DATA.summary.as_of || "latest"}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Exported daily positioning dataset to CSV");
+}
+
+/* ---------------- DESK BENCHMARKS MODAL ---------------- */
+function openDeskModal() {
+  const desk = getDeskBenchmarks();
+  document.getElementById("deskFieldsGrid").innerHTML = Object.entries(desk).map(([k, d]) => `
+    <div class="desk-field">
+      <label for="df_${k}">${esc(d.label)} (${esc(d.unit)})</label>
+      <input id="df_${k}" data-key="${k}" type="number" step="any" value="${esc(d.val)}">
+    </div>
+  `).join("");
+  document.getElementById("deskModal").classList.add("open");
+}
+
+function closeDeskModal() {
+  document.getElementById("deskModal").classList.remove("open");
+}
+
+/* ---------------- ON-DEMAND REFRESH MODAL ---------------- */
+function repoInfo() {
+  const m = DATA.meta || {};
+  return {
+    owner: m.repo_owner || "msmwong",
+    repo: m.repo_name || "us-equity-positioning-dashboard",
+    workflow: m.workflow_file || "weekly-update.yml",
+  };
+}
+
+function setStatusLog(htmlMsg) {
+  const log = document.getElementById("refreshStatusLog");
+  log.innerHTML = htmlMsg;
+  log.classList.add("visible");
+}
+
+function setBusy(isBusy) {
+  refreshState.busy = isBusy;
+  document.getElementById("refreshBtnIcon").classList.toggle("spin", isBusy);
+  document.getElementById("triggerGhBtn").disabled = isBusy;
+  document.getElementById("pullLatestBtn").disabled = isBusy;
+  const localBtn = document.getElementById("localRefreshBtn");
+  if (localBtn) localBtn.disabled = isBusy;
+}
+
+function updatePatUi() {
+  const saved = localStorage.getItem(PAT_KEY) || "";
+  document.getElementById("ghPatInput").value = saved;
+  document.getElementById("patSummary").textContent = saved
+    ? "GitHub Access Token configured (stored in this browser) — click to edit"
+    : "Configure GitHub Access Token (one-time browser setup)";
+}
+
+async function detectLocalServer() {
+  if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+  try {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 1400);
+    const resp = await fetch("/api/status", { cache: "no-store", signal: ctrl.signal });
+    clearTimeout(tid);
+    if (resp.ok) {
+      const info = await resp.json();
+      if (info && info.local_refresh_server) {
+        refreshState.localApi = true;
+        document.getElementById("localServerBox").style.display = "flex";
+      }
+    }
+  } catch (_) {}
+}
+
+async function fetchLatestRunStatus() {
+  const { owner, repo, workflow } = repoInfo();
+  const badge = document.getElementById("ghRunBadge");
+  const pat = localStorage.getItem(PAT_KEY) || "";
+  const headers = { Accept: "application/vnd.github+json" };
+  if (pat) headers.Authorization = `Bearer ${pat}`;
+  try {
+    const resp = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow}/runs?per_page=1`,
+      { headers, cache: "no-store" }
+    );
+    if (!resp.ok) { badge.textContent = "Status unavailable"; return null; }
+    const j = await resp.json();
+    const run = (j.workflow_runs || [])[0];
+    if (!run) { badge.textContent = "No runs yet"; return null; }
+    if (run.status === "completed") {
+      badge.className = `pill ${run.conclusion === "success" ? "pill-ok" : "pill-warn"}`;
+      badge.textContent = `Last: ${run.conclusion} (${run.updated_at.slice(0, 10)})`;
+    } else {
+      badge.className = "pill pill-cool";
+      badge.textContent = `Running: ${run.status}`;
+    }
+    return run;
+  } catch (_) {
+    badge.textContent = "Offline";
+    return null;
+  }
+}
+
+async function pullLatestPublishedData(preferGitHubSha = true) {
+  const { owner, repo } = repoInfo();
+  const pat = localStorage.getItem(PAT_KEY) || "";
+  const prevStamp = DATA.meta && DATA.meta.generated_at_utc;
+  const candidates = [];
+
+  if (preferGitHubSha) {
+    try {
+      const headers = { Accept: "application/vnd.github+json" };
+      if (pat) headers.Authorization = `Bearer ${pat}`;
+      const cResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/commits/main`, { headers, cache: "no-store" });
+      if (cResp.ok) {
+        const cj = await cResp.json();
+        if (cj && cj.sha) {
+          candidates.push(`https://raw.githubusercontent.com/${owner}/${repo}/${cj.sha}/data/positioning_data.json`);
+        }
+      }
+    } catch (_) {}
+  }
+  candidates.push(`https://raw.githubusercontent.com/${owner}/${repo}/main/data/positioning_data.json?t=${Date.now()}`);
+  if (window.location.protocol.startsWith("http")) {
+    candidates.push(`./data/positioning_data.json?t=${Date.now()}`);
+  }
+
+  let fresh = null;
+  for (const url of candidates) {
+    try {
+      const resp = await fetch(url, { cache: "no-store" });
+      if (resp.ok) {
+        const parsed = await resp.json();
+        if (parsed && parsed.meta && parsed.summary && parsed.daily) {
+          fresh = parsed;
+          break;
+        }
+      }
+    } catch (_) {}
+  }
+  if (!fresh) throw new Error("Could not fetch latest positioning_data.json from GitHub or local host.");
+
+  DATA = fresh;
+  renderEverything();
+  const newStamp = DATA.meta.generated_at_hkt || DATA.meta.generated_at_utc;
+  const changed = fresh.meta.generated_at_utc !== prevStamp;
+  showToast(
+    changed
+      ? `Updated (${newStamp}) · Composite: ${fmtNum(DATA.summary.comp_score, 1)}/100`
+      : `Already on latest published data (${newStamp}) · Composite: ${fmtNum(DATA.summary.comp_score, 1)}/100`
+  );
+  return changed;
+}
+
+async function triggerGithubRefresh() {
+  const pat = (localStorage.getItem(PAT_KEY) || "").trim();
+  if (!pat) {
+    document.getElementById("patDetails").open = true;
+    setStatusLog("Please save a fine-grained GitHub token first (Actions: Read &amp; write on this repo), or click <b>Open GitHub Actions</b> to trigger manually.");
+    return;
+  }
+  const { owner, repo, workflow } = repoInfo();
+  const reason = (document.getElementById("refreshReason").value || "").trim() || "on-demand dashboard refresh";
+  const sendEmail = document.getElementById("refreshSendEmail").checked ? "true" : "false";
+
+  setBusy(true);
+  const triggeredAt = Date.now();
+  setStatusLog("Dispatching GitHub Actions workflow <code>" + workflow + "</code>...");
+
+  try {
+    const resp = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow}/dispatches`,
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${pat}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ref: "main", inputs: { send_email: sendEmail, reason } }),
+      }
+    );
+    if (!resp.ok) {
+      const txt = await resp.text();
+      throw new Error(`GitHub API HTTP ${resp.status}: ${txt.slice(0, 180)}`);
+    }
+    setStatusLog("Workflow dispatched! Waiting for GitHub Actions runner to start...");
+
+    const deadline = Date.now() + 240000;
+    let runUrl = `https://github.com/${owner}/${repo}/actions/workflows/${workflow}`;
+    let matchedRun = null;
+
+    while (Date.now() < deadline) {
+      await new Promise(r => setTimeout(r, 4000));
+      const run = await fetchLatestRunStatus();
+      const elapsed = Math.round((Date.now() - triggeredAt) / 1000);
+      if (run && Date.parse(run.created_at) >= triggeredAt - 15000) {
+        matchedRun = run;
+        runUrl = run.html_url;
+      }
+      if (matchedRun) {
+        if (matchedRun.status === "completed") {
+          if (matchedRun.conclusion === "success") {
+            setStatusLog(`Workflow succeeded in ${elapsed}s (<a href="${runUrl}" target="_blank" rel="noopener">view run</a>). Hot-reloading fresh dataset...`);
+            await pullLatestPublishedData(true);
+            setStatusLog(`Done! Dashboard hot-reloaded with live data (${DATA.meta.generated_at_hkt}). <a href="${runUrl}" target="_blank" rel="noopener">View run &#8599;</a>`);
+          } else {
+            setStatusLog(`Workflow finished with status: <b>${matchedRun.conclusion}</b>. <a href="${runUrl}" target="_blank" rel="noopener">Inspect logs &#8599;</a>`);
+            showToast(`GitHub Actions ended with ${matchedRun.conclusion}`, true);
+          }
+          setBusy(false);
+          return;
+        }
+        setStatusLog(`GitHub Actions: <b>${matchedRun.status}</b> (${elapsed}s elapsed) · <a href="${runUrl}" target="_blank" rel="noopener">watch live &#8599;</a>`);
+      } else {
+        setStatusLog(`Queued on GitHub Actions (${elapsed}s elapsed) · <a href="${runUrl}" target="_blank" rel="noopener">open runs &#8599;</a>`);
+      }
+    }
+    setStatusLog(`Still running after 4m — <a href="${runUrl}" target="_blank" rel="noopener">check GitHub Actions &#8599;</a> and click Pull Latest Published Data when done.`);
+  } catch (err) {
+    setStatusLog(`Error: ${err.message}`);
+    showToast("Refresh failed — see modal log", true);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function runLocalRefresh() {
+  setBusy(true);
+  setStatusLog("Running local <code>update_dashboard.py</code> pipeline across CFTC TFF &amp; Yahoo Finance feeds...");
+  try {
+    const resp = await fetch("/api/refresh", { method: "POST", cache: "no-store" });
+    const payload = await resp.json();
+    if (!resp.ok || !payload.ok) throw new Error(payload.error || `HTTP ${resp.status}`);
+    DATA = payload.dataset;
+    renderEverything();
+    setStatusLog(`Local refresh complete (${DATA.meta.generated_at_hkt})! All charts &amp; scorecard updated.`);
+    showToast(`Refreshed locally! Composite: ${fmtNum(DATA.summary.comp_score, 1)}/100`);
+  } catch (err) {
+    setStatusLog(`Local refresh error: ${err.message}`);
+    showToast("Local refresh failed", true);
+  } finally {
+    setBusy(false);
+  }
+}
+
+function openRefreshModal() {
+  const { owner, repo, workflow } = repoInfo();
+  document.getElementById("openGhActionsLink").href = `https://github.com/${owner}/${repo}/actions/workflows/${workflow}`;
+  document.getElementById("currentDataStamp").textContent = (DATA.meta && (DATA.meta.generated_at_hkt || DATA.meta.generated_at_utc)) || "—";
+  updatePatUi();
+  document.getElementById("refreshModal").classList.add("open");
+  detectLocalServer();
+  fetchLatestRunStatus();
+}
+
+function closeRefreshModal() {
+  document.getElementById("refreshModal").classList.remove("open");
+}
+
+/* ---------------- WIRE EVENTS ---------------- */
+document.querySelectorAll("#tfGroup .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#tfGroup .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.tf = btn.dataset.tf;
+    renderActiveTab();
+  });
+});
+
+document.querySelectorAll("#tabBar .tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#tabBar .tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    state.tab = btn.dataset.tab;
+    document.getElementById("tab-" + state.tab).classList.add("active");
+    renderActiveTab();
+  });
+});
+
+document.querySelectorAll("#compModeGroup .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#compModeGroup .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.compMode = btn.dataset.mode;
+    renderOverviewTab();
+  });
+});
+
+document.querySelectorAll("#cftcContractGroup .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#cftcContractGroup .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.cftcContract = btn.dataset.c;
+    renderCftcTab();
+  });
+});
+
+document.querySelectorAll("#ctaHorizonGroup .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#ctaHorizonGroup .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.ctaHorizon = btn.dataset.h;
+    renderCtaFlowGrid();
+  });
+});
+
+["simDailyMove", "simHorizon", "simAum"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateVolSim);
+});
+
+document.querySelectorAll("#tab-sectors th.sortable").forEach(th => {
+  th.addEventListener("click", () => {
+    const k = th.dataset.sort;
+    if (state.sectorSort.key === k) state.sectorSort.dir *= -1;
+    else { state.sectorSort.key = k; state.sectorSort.dir = -1; }
+    renderSectorsTab();
+  });
+});
+
+document.getElementById("themeToggleBtn").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme") || "dark";
+  applyTheme(cur === "dark" ? "light" : "dark");
+  renderActiveTab();
+});
+
+document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+
+// Desk modal events
+document.getElementById("deskModalOpenBtn").addEventListener("click", openDeskModal);
+document.getElementById("deskEditQuickBtn").addEventListener("click", openDeskModal);
+document.getElementById("deskCloseBtn").addEventListener("click", closeDeskModal);
+document.getElementById("deskModal").addEventListener("click", e => { if (e.target.id === "deskModal") closeDeskModal(); });
+document.getElementById("deskResetBtn").addEventListener("click", () => {
+  localStorage.removeItem(DESK_KEY);
+  closeDeskModal();
+  renderOverviewTab();
+  showToast("Reset street desk prints to repository defaults");
+});
+document.getElementById("deskSaveBtn").addEventListener("click", () => {
+  const saved = {};
+  const today = new Date().toISOString().slice(0, 10);
+  document.querySelectorAll("#deskFieldsGrid input").forEach(inp => {
+    const k = inp.dataset.key;
+    const v = parseFloat(inp.value);
+    if (!Number.isNaN(v)) saved[k] = { val: v, date: `Custom (${today})` };
+  });
+  localStorage.setItem(DESK_KEY, JSON.stringify(saved));
+  closeDeskModal();
+  renderOverviewTab();
+  showToast("Saved custom street desk positioning prints");
+});
+
+// Refresh modal events
+document.getElementById("refreshOpenBtn").addEventListener("click", openRefreshModal);
+document.getElementById("refreshCloseBtn").addEventListener("click", closeRefreshModal);
+document.getElementById("refreshModal").addEventListener("click", e => { if (e.target.id === "refreshModal") closeRefreshModal(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeRefreshModal(); closeDeskModal(); }
+});
+document.getElementById("savePatBtn").addEventListener("click", () => {
+  const val = document.getElementById("ghPatInput").value.trim();
+  if (!val) { showToast("Enter a token first", true); return; }
+  localStorage.setItem(PAT_KEY, val);
+  updatePatUi();
+  document.getElementById("patDetails").open = false;
+  showToast("GitHub token saved in this browser");
+  fetchLatestRunStatus();
+});
+document.getElementById("clearPatBtn").addEventListener("click", () => {
+  localStorage.removeItem(PAT_KEY);
+  updatePatUi();
+  showToast("GitHub token cleared");
+});
+document.getElementById("triggerGhBtn").addEventListener("click", triggerGithubRefresh);
+document.getElementById("localRefreshBtn").addEventListener("click", runLocalRefresh);
+document.getElementById("pullLatestBtn").addEventListener("click", async () => {
+  setBusy(true);
+  setStatusLog("Fetching latest committed <code>positioning_data.json</code> from GitHub...");
+  try {
+    const changed = await pullLatestPublishedData(true);
+    setStatusLog(changed
+      ? `Updated to newest published data (${DATA.meta.generated_at_hkt}).`
+      : `Checked GitHub — already viewing the latest data (${DATA.meta.generated_at_hkt}).`);
+  } catch (err) {
+    setStatusLog(`Pull failed: ${err.message}`);
+    showToast("Could not pull latest data", true);
+  } finally {
+    setBusy(false);
+  }
+});
+
+applyTheme();
+renderEverything();
+</script>
+</body>
+</html>

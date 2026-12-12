@@ -1,0 +1,13 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Local logs & OS artifacts
+logs/
+*.log
+.DS_Store
+Thumbs.db
+.env
