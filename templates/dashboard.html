@@ -441,62 +441,97 @@
       <div class="card">
         <div class="card-head">
           <div>
-            <h2 class="card-title">UBS-Style 2M &amp; 4M Intraday Recovery Score Proxy vs. S&amp;P 500</h2>
-            <div class="card-sub">Live SPX OHLC rolling 42D &amp; 84D dip-buying vs. rally-fading impulse &mdash; separates organic discretionary conviction from hollow short-covering</div>
+            <h2 class="card-title">UBS-Style SPY (4M &amp; 2M) &amp; QQQ (4M) Intraday Recovery Score Proxy</h2>
+            <div class="card-sub">Live SPY &amp; QQQ OHLC rolling 42D &amp; 84D dip-buying vs. rally-fading impulse &mdash; calibrated to Rebecca Cheong&rsquo;s Nov 27 Chart 2 bands</div>
           </div>
-          <span class="pill pill-alert" id="badgeUbsIrs">—</span>
+          <span class="pill pill-warn" id="badgeUbsIrs">—</span>
         </div>
         <div class="chart-wrap tall" id="chartUbsIrs"></div>
         <div class="chart-legend">
           <div class="leg-items">
-            <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>4M Score (Structural, 84D)</span>
-            <span class="leg-item"><span class="leg-swatch" style="background:var(--amber)"></span>2M Score (Fast, 42D)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>SPY 4M (84D)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--amber)"></span>SPY 2M (42D)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--emerald)"></span>QQQ 4M (84D)</span>
             <span class="leg-item"><span class="leg-swatch" style="background:var(--text-muted)"></span>S&amp;P 500 (Right)</span>
           </div>
-          <span>Bullish &gt; +25% &middot; Neutral 0&ndash;15% &middot; Bearish &lt; 0% (Sell Rallies)</span>
+          <span>UBS Scale: Bullish &gt; +5% &middot; Not Bearish &minus;5% to +5% &middot; Bearish &lt; &minus;5%</span>
         </div>
       </div>
 
-      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
-        <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+        <div style="display:flex;flex-direction:column;gap:9px;">
           <div>
-            <h2 class="card-title">Rebecca Cheong&rsquo;s Tactical Stress Monitors</h2>
-            <div class="card-sub">Live market-internal triggers from UBS Market Internal Insight</div>
+            <h2 class="card-title">Rebecca Cheong&rsquo;s Tactical Flow &amp; Stress Monitors</h2>
+            <div class="card-sub">Live proxies + latest Nov 27 &amp; Dec 7 Market Internal Insight prints</div>
+          </div>
+
+          <div class="subcard" style="border-color:var(--emerald);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:12.5px;">UBS Desk Stance (Nov 27 &amp; Dec 7)</strong>
+              <span class="pill pill-ok">Recovery Bias</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-dim);line-height:1.5;" id="ubsStanceBox">
+              Not a 2018Q4 (&minus;20%) setup: washed-out Risk Control (53%) &amp; CTA (&minus;13%), 10Y-high SPX short interest (2.36%), 39-day Foreign ETF buy streak (+3.7x), and strong TDF inflows (+$56B Nov / +$12B Dec) support year-end recovery, with HF re-risking starting Jan 2027.
+            </div>
+          </div>
+
+          <div class="subcard">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:12.5px;">Leveraged / Inv ETP Daily Rebal (Chart 14 Proxy)</strong>
+              <span class="mono" style="font-weight:800;font-size:13px;" id="ubsEtpRebal">—</span>
+            </div>
+            <div class="mono" style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-dim);" id="ubsEtpBreakdown"></div>
           </div>
 
           <div class="subcard">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong style="font-size:12.5px;">CTA Trigger: Simultaneous Death Cross</strong>
+              <strong style="font-size:12.5px;">CTA Watch: SPX / NDX 50D&ndash;200D Spread</strong>
               <span class="pill pill-alert" id="ubsDcBadge">—</span>
             </div>
             <div id="ubsDcBars"></div>
-            <div style="font-size:11.5px;color:var(--text-dim);margin-top:6px;" id="ubsDcNote"></div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:5px;" id="ubsDcNote"></div>
           </div>
 
           <div class="subcard">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              <strong style="font-size:12.5px;">Risk Parity Equity / Bond Vol Ratio</strong>
-              <span class="mono warn" style="font-weight:800;font-size:13px;" id="ubsRpRatio">—</span>
+              <strong style="font-size:12.5px;">Risk Parity Vol Ratio &amp; 20D Tape</strong>
+              <span class="mono warn" style="font-weight:800;font-size:12.5px;" id="ubsRpRatio">—</span>
             </div>
-            <div class="mono" style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-dim);margin-bottom:5px;" id="ubsRpVols"></div>
-            <div style="font-size:11.5px;color:var(--text-dim);">Elevated SPX realized volatility relative to Treasuries (TLT) pressures Risk Parity &amp; multi-asset equity weights until large daily swings roll off.</div>
-          </div>
-
-          <div class="subcard">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              <strong style="font-size:12.5px;">Last 20D Intraday Tape Character</strong>
-              <span class="mono" style="font-size:12px;font-weight:700;" id="ubsTapeRatio">—</span>
-            </div>
-            <div style="font-size:11.5px;color:var(--text-dim);">Counts sessions closing strongly off intraday lows (dip-buys) vs. fading intraday highs (rally-fades).</div>
+            <div class="mono" style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-dim);" id="ubsRpVols"></div>
+            <div style="font-size:11.5px;margin-top:4px;" id="ubsTapeRatio"></div>
           </div>
         </div>
+      </div>
+    </div>
 
-        <div class="subcard" style="border-color:var(--accent);">
-          <div style="font-size:12px;font-weight:700;margin-bottom:3px;">UBS Market Internal Insight Framework</div>
-          <div style="font-size:11.5px;color:var(--text-dim);">
-            Cheong&rsquo;s framework watches for divergence between rapid short-covering rallies (UBXXSHRT) and weak 2M/4M Intraday Recovery Scores, alongside Retail Market Maker (RMM) flows, foreign-listed US ETF flows (8&times; multiplier), and pension/TDF quarter-end rebalancing cliffs.
+    <!-- Row 2: Live VIX Cross-Asset Rank (UBS Charts 6 & 7 Replication) -->
+    <div class="grid-2-1">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Live VIX Cross-Asset Rank vs. VIX (UBS Charts 6 &amp; 7 Replication)</h2>
+            <div class="card-sub">Ranks SPX VIX against 10Y Rates (MOVE), EUR FX, Oil (OVX), Gold (GVZ) &amp; HY Credit vol &mdash; &ge;90% signals over-hedged capitulation</div>
+          </div>
+          <span class="pill pill-ok" id="badgeUbsVixRank">—</span>
+        </div>
+        <div class="chart-wrap sm" id="chartUbsVixXasset"></div>
+        <div class="chart-legend">
+          <div class="leg-items">
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--rose)"></span>VIX Cross-Asset Rank (%)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>CBOE VIX Spot (Right)</span>
+          </div>
+          <span>&ge;90% Capitulation (Over-Hedged) &middot; &ge;85% Elevated (UBS Dec 7: 87%)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Cross-Asset 1Y Volatility Rank (Chart 6)</h2>
+            <div class="card-sub">Live 6-asset implied &amp; realized vol percentiles</div>
           </div>
         </div>
+        <div id="ubsXassetBars"></div>
       </div>
     </div>
 
@@ -1063,10 +1098,10 @@ function renderHeaderAndKpis() {
       sub: `SPX RV20 <b>${fmtNum(s.rv20, 1)}%</b> &middot; CTA <b>${fmtSigned(s.cta_signal, 1, "%")}</b>`,
     },
     {
-      lbl: "UBS 4M Recovery",
-      pill: { label: u.irs_4m < 0 ? "Sell Rallies" : (u.irs_4m > 25 ? "Bullish" : "Neutral"), pill: u.irs_4m < 0 ? "pill-alert" : (u.irs_4m > 25 ? "pill-ok" : "pill-warn") },
-      val: `<span class="${u.irs_4m >= 0 ? 'pos' : 'neg'}">${fmtSigned(u.irs_4m, 1, "%")}</span>`,
-      sub: `2M <b>${fmtSigned(u.irs_2m, 1, "%")}</b> &middot; NDX 50D-200D <b>${fmtSigned(u.ndx_dc[3], 2, "%")}</b>`,
+      lbl: "UBS SPY / QQQ 4M",
+      pill: { label: u.irs_4m < -5 ? "Bearish" : (u.irs_4m >= 5 ? "Bullish" : "Not Bearish"), pill: u.irs_4m < -5 ? "pill-alert" : (u.irs_4m >= 5 ? "pill-ok" : "pill-warn") },
+      val: `<span class="${u.irs_4m >= 5 ? 'pos' : (u.irs_4m < -5 ? 'neg' : 'warn')}">${fmtSigned(u.irs_4m, 1, "%")}</span> <span style="font-size:13px;color:var(--text-muted)">/</span> <span class="${(u.qqq_irs_4m || 0) >= 5 ? 'pos' : ((u.qqq_irs_4m || 0) < -5 ? 'neg' : '')}">${fmtSigned(u.qqq_irs_4m, 1, "%")}</span>`,
+      sub: `SPY 2M <b>${fmtSigned(u.irs_2m, 1, "%")}</b> &middot; VIX X-Asset <b>${fmtNum(u.vix_xasset_rank, 0)}%</b>`,
     },
     {
       lbl: "S&P 500 & VIX",
@@ -1349,29 +1384,43 @@ function renderUbsTab() {
   const u = DATA.ubs;
   const s = DATA.summary;
   const rows = filterByTf(u.irs_series || []);
+  const dh = u.desk_highlights || {};
 
   const badge = document.getElementById("badgeUbsIrs");
-  badge.className = "pill " + (u.irs_4m < 0 ? "pill-alert" : (u.irs_4m > 25 ? "pill-ok" : "pill-warn"));
-  badge.textContent = `4M: ${fmtSigned(u.irs_4m, 1, "%")} · 2M: ${fmtSigned(u.irs_2m, 1, "%")}`;
+  const irsPill = u.irs_4m < -5 ? "pill-alert" : (u.irs_4m >= 5 ? "pill-ok" : "pill-warn");
+  badge.className = "pill " + irsPill;
+  badge.textContent = `SPY 4M: ${fmtSigned(u.irs_4m, 1, "%")} · 2M: ${fmtSigned(u.irs_2m, 1, "%")} · QQQ 4M: ${fmtSigned(u.qqq_irs_4m, 1, "%")}`;
 
   renderLineChart("chartUbsIrs", {
     rows,
     height: 300,
     yFmt: v => fmtSigned(v, 0, "%"),
     bands: [
-      { from: -30, to: 0, fill: "rgba(244,63,94,0.08)" },
-      { from: 25, to: 45, fill: "rgba(16,185,129,0.08)" },
+      { from: -30, to: -5, fill: "rgba(244,63,94,0.08)" },
+      { from: 5, to: 30, fill: "rgba(16,185,129,0.08)" },
     ],
     refLines: [
-      { y: 0, color: cssVar("--rose") },
-      { y: 25, color: cssVar("--emerald") },
+      { y: -5, color: cssVar("--rose") },
+      { y: 0, color: cssVar("--text-muted") },
+      { y: 5, color: cssVar("--emerald") },
     ],
     leftSeries: [
-      { label: "4M Score (84D)", color: cssVar("--accent"), width: 2.3, get: r => r[3], fmt: v => fmtSigned(v, 1, "%") },
-      { label: "2M Score (42D)", color: cssVar("--amber"), width: 1.9, get: r => r[2], fmt: v => fmtSigned(v, 1, "%") },
+      { label: "SPY 4M (84D)", color: cssVar("--accent"), width: 2.3, get: r => r[3], fmt: v => fmtSigned(v, 1, "%") },
+      { label: "SPY 2M (42D)", color: cssVar("--amber"), width: 1.9, get: r => r[2], fmt: v => fmtSigned(v, 1, "%") },
+      { label: "QQQ 4M (84D)", color: cssVar("--emerald"), width: 2.0, get: r => r[4], fmt: v => fmtSigned(v, 1, "%") },
     ],
     rightSeries: { label: "S&P 500", color: cssVar("--text-muted"), dash: "3,2", get: r => r[1], fmt: v => fmtNum(v, 0) },
   });
+
+  // Leveraged / Inv ETP Rebalance (Chart 14 proxy)
+  const etp = u.etp_rebal || {};
+  const etpEl = document.getElementById("ubsEtpRebal");
+  etpEl.className = "mono " + ((etp.total_bn || 0) >= 0 ? "pos" : "neg");
+  etpEl.textContent = `${(etp.total_bn || 0) >= 0 ? "+" : ""}$${fmtNum(etp.total_bn, 1)}B`;
+  document.getElementById("ubsEtpBreakdown").innerHTML =
+    `<span>QQQ+Tech: <b>${fmtSigned(etp.qqq_tech_bn, 1, "B")}</b></span>` +
+    `<span>Semis: <b>${fmtSigned(etp.semis_bn, 1, "B")}</b></span>` +
+    `<span>Index: <b>${fmtSigned(etp.index_bn, 1, "B")}</b></span>`;
 
   // Death Cross Monitor
   const spxDc = u.spx_dc, ndxDc = u.ndx_dc;
@@ -1383,8 +1432,8 @@ function renderUbsTab() {
   else { dcBadge.className = "pill pill-ok"; dcBadge.textContent = "Healthy Spread"; }
 
   const dcItems = [
-    { lbl: "Nasdaq-100 (50D vs 200D)", spread: ndxDc[3], prev: ndxDc[4], spot: ndxDc[0], m200: ndxDc[2] },
-    { lbl: "S&P 500 (50D vs 200D)", spread: spxDc[3], prev: spxDc[4], spot: spxDc[0], m200: spxDc[2] },
+    { lbl: "Nasdaq-100 (50D vs 200D)", spread: ndxDc[3], prev: ndxDc[4] },
+    { lbl: "S&P 500 (50D vs 200D)", spread: spxDc[3], prev: spxDc[4] },
   ];
   document.getElementById("ubsDcBars").innerHTML = dcItems.map(item => {
     const pct = Math.max(4, Math.min(96, ((item.spread + 4) / 14) * 100));
@@ -1399,45 +1448,85 @@ function renderUbsTab() {
       </div>`;
   }).join("");
   document.getElementById("ubsDcNote").textContent =
-    `NDX spot ${fmtNum(ndxDc[0], 0)} vs 200D ${fmtNum(ndxDc[2], 0)}; SPX spot ${fmtNum(spxDc[0], 0)} vs 200D ${fmtNum(spxDc[2], 0)}. Simultaneous SPX+NDX death crosses are rare institutional CTA sell catalysts.`;
+    `NDX ${fmtNum(ndxDc[0], 0)} vs 200D ${fmtNum(ndxDc[2], 0)} · SPX ${fmtNum(spxDc[0], 0)} vs 200D ${fmtNum(spxDc[2], 0)}. UBS CTA Tracker also watches ES1 buy clusters (7595–7636) vs sell triggers (7033 / 6935).`;
 
-  document.getElementById("ubsRpRatio").textContent = `${fmtNum(u.rp_vol_ratio, 2)}x`;
+  document.getElementById("ubsRpRatio").textContent = `Vol Ratio ${fmtNum(u.rp_vol_ratio, 2)}x`;
   document.getElementById("ubsRpVols").innerHTML =
     `<span>SPX 20D RV: <b class="${s.rv20 > 20 ? 'neg' : ''}">${fmtNum(s.rv20, 1)}%</b></span>` +
     `<span>TLT 20D RV: <b>${fmtNum(u.tlt_rv20, 1)}%</b></span>`;
   document.getElementById("ubsTapeRatio").innerHTML =
-    `<span class="pos">${u.dip_buys_20d} Dip-Buys</span> / <span class="neg">${u.rally_fades_20d} Rally-Fades</span>`;
+    `Last 20D SPY Tape: <span class="pos"><b>${u.dip_buys_20d}</b> Dip-Buys</span> vs <span class="neg"><b>${u.rally_fades_20d}</b> Rally-Fades</span>`;
 
-  // 3-Column UBS Internals Scorecard
+  // Row 2: Live VIX Cross-Asset Rank (UBS Charts 6 & 7)
+  const vr = u.vix_xasset_rank || 50;
+  const vrBadge = document.getElementById("badgeUbsVixRank");
+  if (vr >= 90) { vrBadge.className = "pill pill-ok"; vrBadge.textContent = `${fmtNum(vr, 0)}% · Capitulation (Over-Hedged)`; }
+  else if (vr >= 80) { vrBadge.className = "pill pill-cool"; vrBadge.textContent = `${fmtNum(vr, 0)}% · Elevated / Over-Hedged`; }
+  else if (vr <= 25) { vrBadge.className = "pill pill-alert"; vrBadge.textContent = `${fmtNum(vr, 0)}% · Under-Hedged`; }
+  else { vrBadge.className = "pill pill-neutral"; vrBadge.textContent = `${fmtNum(vr, 0)}% · Normal`; }
+
+  renderLineChart("chartUbsVixXasset", {
+    rows: u.vix_xasset_series || [],
+    height: 220,
+    yMin: 0,
+    yMax: 100,
+    yFmt: v => v.toFixed(0) + "%",
+    bands: [
+      { from: 85, to: 100, fill: "rgba(16,185,129,0.10)" },
+    ],
+    refLines: [
+      { y: 90, color: cssVar("--emerald") },
+      { y: 50, color: cssVar("--text-muted") },
+    ],
+    leftSeries: [
+      { label: "VIX Cross-Asset Rank", color: cssVar("--rose"), width: 2.2, get: r => r[2], fmt: v => v.toFixed(1) + "%" },
+    ],
+    rightSeries: { label: "VIX Spot", color: cssVar("--accent"), dash: "none", get: r => r[1], fmt: v => v.toFixed(1) },
+  });
+
+  document.getElementById("ubsXassetBars").innerHTML = (u.vix_xasset_table || []).map(row => {
+    const p = Math.max(3, Math.min(99, row.pct1y || 50));
+    const col = p >= 80 ? "var(--emerald)" : (p <= 25 ? "var(--rose)" : "var(--accent)");
+    return `
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span><b>${esc(row.asset)}</b> <span class="mono" style="color:var(--text-muted)">(${fmtNum(row.level, 1)})</span></span>
+          <span class="mono" style="font-weight:700;color:${col}">${fmtNum(p, 0)}%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${p.toFixed(1)}%;background:${col}"></div></div>
+      </div>`;
+  }).join("");
+
+  // Row 3: 3-Column UBS 4-Pillar Scorecard (Nov 27 & Dec 7 Verified Notes)
   const cols = [
     {
-      title: "Bearish / Cautionary Internals",
-      pill: "pill-alert",
-      tag: "Watchlist",
+      title: "Market Signals & Excess Flow",
+      pill: u.irs_4m < -5 ? "pill-warn" : "pill-ok",
+      tag: "Pillar 1",
       items: [
-        `<b>4M Intraday Recovery Score (${fmtSigned(u.irs_4m, 1, "%")}):</b> ${u.irs_4m < 0 ? "Negative territory indicates investors selling into strength rather than accumulating dips." : "Currently positive; watch for drops below +15%."}`,
-        `<b>Death-Cross Compression:</b> NDX 50D-200D at <b>${fmtSigned(ndxDc[3], 2, "%")}</b> &amp; SPX at <b>${fmtSigned(spxDc[3], 2, "%")}</b> &mdash; key CTA regime threshold.`,
-        `<b>Risk Parity Equity Vol Stress:</b> SPX/TLT 20D vol ratio at <b>${fmtNum(u.rp_vol_ratio, 2)}x</b> keeps multi-asset equity weights constrained.`,
+        `<b>Intraday Recovery Scores:</b> Live SPY 4M <b>${fmtSigned(u.irs_4m, 1, "%")}</b>, SPY 2M <b>${fmtSigned(u.irs_2m, 1, "%")}</b>, QQQ 4M <b>${fmtSigned(u.qqq_irs_4m, 1, "%")}</b>. UBS Nov 25: only SPY 4M (-9%) bearish vs all 3 bearish in Dec 2018.`,
+        `<b>VIX Cross-Asset Rank:</b> Live <b>${fmtNum(vr, 0)}%</b> (UBS: ${esc(dh.vix_xasset_ubs || "87% Dec 7")}) — signals over-hedged capitulation rather than complacency.`,
+        `<b>15-Min Excess Flow (Dec 7):</b> ${esc(dh.excess_flow || "SPX -$63B→-$4B; NDX -$33B→+$3B")} — aggressive selling dissipated into selective tech bottom-fishing.`,
       ],
     },
     {
-      title: "Mixed / Neutral Internals",
-      pill: "pill-warn",
-      tag: "Monitor",
-      items: [
-        `<b>2M Fast Recovery Score (${fmtSigned(u.irs_2m, 1, "%")}):</b> Tracks near-term tactical tape quality (${u.dip_buys_20d} dip-buy vs ${u.rally_fades_20d} fade sessions over 20D).`,
-        `<b>Options Term &amp; Hedging:</b> VIX/VIX3M at <b>${fmtNum(s.vix_ratio, 3)}x</b>, SKEW <b>${fmtNum(s.skew, 1)}</b>, IV&minus;RV20 <b>${fmtSigned(s.iv_rv_spread, 1)}</b>.`,
-        `<b>Retail &amp; Foreign Real-Money:</b> Track UBS RMM Flow &amp; foreign-listed US ETF flows (8&times; multiplier) alongside 3x ETF bull share (${fmtNum(s.retail_bull_share, 1)}%).`,
-      ],
-    },
-    {
-      title: "Supportive / Asymmetric Buffers",
+      title: "Systematic & Hedge Positioning",
       pill: "pill-ok",
-      tag: "Tailwinds",
+      tag: "Pillars 2 & 3",
       items: [
-        `<b>Systematic Positioning Reset:</b> Vol-Control (${fmtNum(s.vol_ctrl_alloc, 1)}%) &amp; CTA (${fmtSigned(s.cta_signal, 1, "%")}) leave substantial mechanical re-leveraging capacity once vol cools.`,
-        `<b>Institutional / PB Dry Powder:</b> Light prime brokerage net leverage creates upside convexity if fundamentals hold.`,
-        `<b>Corporate Buyback &amp; Rebalance Windows:</b> Monitor S&amp;P 500 open buyback windows and month/quarter-end pension &amp; TDF rebalancing.`,
+        `<b>Risk Control Washed-Out:</b> UBS ${esc(dh.risk_control || "53% (5th pct 1Y)")} alongside our live 10% Vol-Control at <b>${fmtNum(s.vol_ctrl_alloc, 1)}%</b>.`,
+        `<b>CTA Asymmetric to Buy:</b> UBS ${esc(dh.cta || "-13% (3rd pct 1Y)")}; live multi-horizon CTA at <b>${fmtSigned(s.cta_signal, 1, "%")}</b>.`,
+        `<b>Well-Hedged Tape:</b> ${esc(dh.spx_si_pc || "SPX Short Interest 2.36% (10Y high)")} vs 1.86% 5Y low in Dec 2018 — creates short-covering fuel.`,
+      ],
+    },
+    {
+      title: "Real-Money Demand Tailwinds",
+      pill: "pill-ok",
+      tag: "Pillar 4",
+      items: [
+        `<b>Foreign-Listed US ETFs:</b> ${esc(dh.foreign_etfs || "39 consecutive buy days (+3.7x Z)")} — broad global demand (Europe +4.3x, Americas ex-US +3.6x, Asia +2.6x).`,
+        `<b>Target Date Funds (TDF):</b> ${esc(dh.tdf_flows || "+$56B Nov + $12B early Dec")} — 2.5&times; 2018&rsquo;s SPX ratio, with Q1 seasonally strongest for TDF + Jan 2027 HF re-risking.`,
+        `<b>UBS RMM Retail Flow:</b> ${esc(dh.rmm_flow || "71% buy-the-dip freq in Nov; modest 2d dip-sell Dec 7")} — ETF buying persisted (SGOV, VOO, SPY).`,
       ],
     },
   ];

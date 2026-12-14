@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12",
+  "updated_at": "2026-12-13",
   "desk_benchmarks": {
     "bofa_bb": {
       "label": "BofA Bull & Bear (0–10)",
@@ -26,12 +26,20 @@
       "note": "10th pct 1Y; 10% Vol-Target cut 96%→35%; Pulse 3.5/10"
     },
     "ubs_irs": {
-      "label": "UBS 4M Intraday Recovery (%)",
-      "val": -4.3,
+      "label": "UBS SPY 4M Intraday Recovery (%)",
+      "val": -9.0,
       "unit": "%",
-      "date": "Live OHLC Proxy",
+      "date": "Nov 25 / Live Proxy",
       "norm": 22,
-      "note": "Bearish (<0%): investors fading rallies; 2M negative; watch NDX Death Cross"
+      "note": "UBS Nov 25: SPY 4M -9% (Bearish), SPY 2M +2% & QQQ 4M -2% (Not Bearish)"
+    },
+    "ubs_rc": {
+      "label": "UBS Risk Control & CTA (%)",
+      "val": 53.0,
+      "unit": "%",
+      "date": "Dec 7, 2026",
+      "norm": 17,
+      "note": "5th pct 1Y / 21st pct 5Y (BE 1.12%; +$90-100B 1M buy); CTA -13% (3rd pct 1Y)"
     },
     "gs_pb_net": {
       "label": "Goldman PB Net Leverage (%)",

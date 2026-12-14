@@ -70,12 +70,13 @@ CFTC_CONTRACTS = {
 
 YF_SYMBOLS_6Y = [
     "^GSPC", "^NDX", "^VIX", "^VIX3M", "^SKEW",
-    "SPY", "RSP", "TQQQ", "SQQQ", "SOXL", "SOXS",
+    "SPY", "QQQ", "RSP", "TQQQ", "SQQQ", "SOXL", "SOXS",
     "HYG", "LQD", "TLT",
 ]
 
 YF_SYMBOLS_2Y = [
-    "^RUT", "QQQ", "IWM",
+    "^RUT", "IWM",
+    "^OVX", "^GVZ", "^MOVE", "FXE",
     "XLK", "XLC", "XLF", "XLP", "XLV", "XLI", "XLE", "XLY", "XLU", "XLRE", "XLB",
     "NVDA",
 ]
@@ -120,12 +121,20 @@ DEFAULT_DESK_BENCHMARKS: dict[str, dict[str, Any]] = {
         "note": "10th pct 1Y; 10% Vol-Target cut 96%→35%; Pulse 3.5/10",
     },
     "ubs_irs": {
-        "label": "UBS 4M Intraday Recovery (%)",
-        "val": -4.3,
+        "label": "UBS SPY 4M Intraday Recovery (%)",
+        "val": -9.0,
         "unit": "%",
-        "date": "Live OHLC Proxy",
+        "date": "Nov 25 / Live Proxy",
         "norm": 22,
-        "note": "Bearish (<0%): investors fading rallies; watch NDX Death Cross",
+        "note": "UBS Nov 25: SPY 4M -9% (Bearish), SPY 2M +2% & QQQ 4M -2% (Not Bearish)",
+    },
+    "ubs_rc": {
+        "label": "UBS Risk Control & CTA (%)",
+        "val": 53.0,
+        "unit": "%",
+        "date": "Dec 7, 2026",
+        "norm": 17,
+        "note": "5th pct 1Y / 21st pct 5Y (BE 1.12%; +$90-100B 1M buy); CTA -13% (3rd pct 1Y)",
     },
     "gs_pb_net": {
         "label": "Goldman PB Net Leverage (%)",
@@ -223,20 +232,20 @@ STRATEGISTS = [
     {
         "id": "UBS",
         "firm": "UBS",
-        "leads": "Rebecca Cheong (Head of Americas Equity Derivatives Strategy / Specialist Sales)",
-        "flagship": "UBS Market Internal Insight (Intraday Recovery Score, RMM Flow, UBXXSHRT & Rebal Models)",
+        "leads": "Rebecca Cheong, Megan Pemati & Stella Hao (US Equity Derivative Strategy)",
+        "flagship": "UBS Market Internal Insight (SPY/QQQ Intraday Recovery, VIX Cross-Asset Rank, Excess Flow, RMM & TDFs)",
         "cadence": "Weekly / Tactical Alerts",
-        "edge": "High-frequency diagnosis of rally quality (organic dip-buying vs. hollow short-squeeze), retail/foreign real-money flows, pension/TDF rebalancing cliffs, and options hedging inadequacy.",
+        "edge": "4-pillar Market Internal Dynamic Model diagnosing inflection points via SPY/QQQ Intraday Recovery Scores, 15-min Excess Flow, VIX Cross-Asset Rank, Foreign-Listed US ETFs, UBS RMM Flow, Target Date Funds & Leveraged ETP rebalances.",
         "metrics": [
-            "2M & 4M Intraday Recovery Score (organic dip-buying vs. selling into rallies)",
-            "UBXXSHRT Most-Shorted Basket vs. Index + NDX / RTY Short-Interest Percentiles",
-            "UBS RMM Flow (Retail Market Maker flow) + Foreigner 8× Foreign-Listed US ETF Proxy",
-            "Pension & Target-Date Fund (TDF) Month/Quarter-End Rebalancing ($B) & Buyback Pace",
-            "CTA Simultaneous SPX+NDX Death Cross, Risk Parity Unwind, QQQ P/C & VIX Vega Exposure",
+            "SPY 2M & 4M + QQQ 4M Intraday Recovery Scores (organic dip-buying vs. bearish fade)",
+            "VIX Cross-Asset Rank (VIX vs. Rates, EUR, Oil OVX, Gold GVZ, HY Credit vol — >=90% capitulation)",
+            "15-Min SPY & QQQ Excess Flow ($B) + Leveraged/Inverse ETP End-of-Day Rebalance ($B)",
+            "Real-Money Demand: Foreign-Listed US ETFs (Z-score & buy streak), UBS RMM Flow & Target Date Funds ($B)",
+            "Systematic & Hedge Positioning: Risk Control (daily BE), CTA Tracker (NH/NL, BB, MA), SPX Short Interest % & SPY P/C",
         ],
-        "threshold": "4M Recovery Score >+25% = Bullish; <15% = Neutral/Weak; 2M collapse + 4M <25% during >30% short squeeze historically preceded -11% SPX / -13% QQQ drawdowns.",
-        "latest": "Live 2M/4M Intraday Recovery Score proxy tracks rally-fading vs. dip-buying in real time; monitors SPX/NDX simultaneous Death Cross spreads & Risk Parity equity-vs-bond vol stress.",
-        "proxy": "Dedicated UBS Internals Tab: Live SPX OHLC 2M/4M Intraday Recovery Score, SPX/NDX Death-Cross Spread & TLT Vol Ratio.",
+        "threshold": "SPY/QQQ Recovery Score <-5% = Bearish, >+5% = Bullish; VIX Cross-Asset Rank >=90% = Over-Hedged Capitulation (85%+ Elevated).",
+        "latest": "Constructive recovery bias (Nov 27 & Dec 7): NOT a 2018Q4 setup — only SPY 4M (-9%) bearish while SPY 2M (+2%) & QQQ 4M (-2%) not bearish; VIX X-Asset Rank 87% (was 92%); Risk Control 53% (+$90-100B 1M buy); CTA -13%; Foreign ETFs 39d buy streak (+3.7x); TDF +$56B Nov / +$12B early Dec; SPX SI 2.36% (10Y high); Excess Flow improved -$63B→-$4B (SPX) & -$33B→+$3B (NDX). Expects systematic + real-money rally into year-end & HF re-risking in Jan 2027.",
+        "proxy": "Dedicated UBS Internals Tab: Live SPY 2M/4M & QQQ 4M Recovery Score Proxy, Live VIX Cross-Asset Rank (VIX/MOVE/OVX/GVZ/FXE/HYG), Leveraged ETP Rebal & Death-Cross Monitor.",
     },
     {
         "id": "DB",
@@ -676,10 +685,17 @@ def build_dataset(timeout: int = 25) -> dict[str, Any]:
     vix3m = align("^VIX3M", 1)
     skew = align("^SKEW", 1)
     spy = align("SPY", 1)
+    spy_o, spy_h, spy_l = align("SPY", 3), align("SPY", 4), align("SPY", 5)
+    qqq = align("QQQ", 1)
+    qqq_o, qqq_h, qqq_l = align("QQQ", 3), align("QQQ", 4), align("QQQ", 5)
     rsp = align("RSP", 1)
     hyg = align("HYG", 1)
     lqd = align("LQD", 1)
     tlt = align("TLT", 1)
+    ovx = align("^OVX", 1)
+    gvz = align("^GVZ", 1)
+    move = align("^MOVE", 1)
+    fxe = align("FXE", 1)
 
     tqqq_c, tqqq_v = align("TQQQ", 1), align("TQQQ", 2)
     sqqq_c, sqqq_v = align("SQQQ", 1), align("SQQQ", 2)
@@ -690,6 +706,8 @@ def build_dataset(timeout: int = 25) -> dict[str, Any]:
     rv20 = realized_vol(spx, 20)
     rv60 = realized_vol(spx, 60)
     tlt_rv20 = realized_vol(tlt, 20)
+    fxe_rv20 = realized_vol(fxe, 20)
+    hyg_rv20 = realized_vol(hyg, 20)
 
     vol_ctrl_alloc: list[float | None] = []
     for r20, r60 in zip(rv20, rv60):
@@ -753,22 +771,35 @@ def build_dataset(timeout: int = 25) -> dict[str, Any]:
     rsp_spy = [round(r / s * 100.0, 3) if (r and s) else None for r, s in zip(rsp, spy)]
     hyg_lqd = [round(h / l * 100.0, 3) if (h and l) else None for h, l in zip(hyg, lqd)]
 
-    # 6. UBS Market Internals (Rebecca Cheong Proxy): 2M (42D) & 4M (84D) Intraday Recovery Score
-    irs_daily: list[float | None] = []
-    for o, h, l, c in zip(spx_o, spx_h, spx_l, spx):
-        rng = h - l
-        if rng > 1e-6:
-            ibs = (2.0 * c - h - l) / rng  # [-1, +1] close location in day's range
-            oc = (c - o) / rng             # [-1, +1] open-to-close direction
-            irs_daily.append((0.60 * ibs + 0.40 * oc) * 100.0)
-        else:
-            irs_daily.append(0.0)
-    irs_2m_raw = sma(irs_daily, 42)
-    irs_4m_raw = sma(irs_daily, 84)
-    irs_2m = [round(x, 1) if x is not None else None for x in irs_2m_raw]
-    irs_4m = [round(x, 1) if x is not None else None for x in irs_4m_raw]
+    # 6. UBS Market Internals (Rebecca Cheong Framework — Nov 27 & Dec 7, 2026):
+    #    (a) SPY 2M (42D) & 4M (84D) + QQQ 4M (84D) Intraday Recovery Score Proxy
+    def compute_irs_daily(
+        opens: list[float | None],
+        highs: list[float | None],
+        lows: list[float | None],
+        closes: list[float | None],
+    ) -> list[float | None]:
+        out: list[float | None] = []
+        for o, h, l, c in zip(opens, highs, lows, closes):
+            if None in (o, h, l, c):
+                out.append(None)
+                continue
+            rng = h - l
+            if rng > 1e-6:
+                ibs = (2.0 * c - h - l) / rng  # [-1, +1] close location in day's range
+                oc = (c - o) / rng             # [-1, +1] open-to-close direction
+                out.append((0.60 * ibs + 0.40 * oc) * 100.0)
+            else:
+                out.append(0.0)
+        return out
 
-    recent_20_imp = [x for x in irs_daily[-20:] if x is not None]
+    spy_irs_daily = compute_irs_daily(spy_o, spy_h, spy_l, spy)
+    qqq_irs_daily = compute_irs_daily(qqq_o, qqq_h, qqq_l, qqq)
+    irs_2m = [round(x, 1) if x is not None else None for x in sma(spy_irs_daily, 42)]
+    irs_4m = [round(x, 1) if x is not None else None for x in sma(spy_irs_daily, 84)]
+    qqq_irs_4m = [round(x, 1) if x is not None else None for x in sma(qqq_irs_daily, 84)]
+
+    recent_20_imp = [x for x in spy_irs_daily[-20:] if x is not None]
     dip_buys_20d = sum(1 for x in recent_20_imp if x > 25.0)
     rally_fades_20d = sum(1 for x in recent_20_imp if x < -25.0)
 
@@ -776,6 +807,74 @@ def build_dataset(timeout: int = 25) -> dict[str, Any]:
     i_5d = max(0, i_last - 5)
     i_20d = max(0, i_last - 20)
 
+    #    (b) Live VIX Cross-Asset Rank (UBS Charts 6 & 7: VIX vs 10Y MOVE, EUR FXE, Oil OVX, Gold GVZ, HY Credit)
+    def rolling_pct_1y(series: list[float | None], window: int = 252) -> list[float | None]:
+        out: list[float | None] = [None] * len(series)
+        for idx in range(len(series)):
+            v = series[idx]
+            if v is None:
+                continue
+            w = [x for x in series[max(0, idx - window + 1) : idx + 1] if x is not None]
+            if len(w) >= 40:
+                below = sum(1 for x in w if x <= v)
+                out[idx] = round(below / len(w) * 100.0, 1)
+        return out
+
+    vix_p1y = rolling_pct_1y(vix, 252)
+    move_p1y = rolling_pct_1y(move, 252)
+    fxe_p1y = rolling_pct_1y(fxe_rv20, 252)
+    ovx_p1y = rolling_pct_1y(ovx, 252)
+    gvz_p1y = rolling_pct_1y(gvz, 252)
+    hyg_p1y = rolling_pct_1y(hyg_rv20, 252)
+
+    # Cross-asset relative VIX spread: VIX 1Y pct minus avg of non-equity vol 1Y pcts, ranked over 1Y
+    vix_xasset_spread: list[float | None] = []
+    for i in range(len(dates)):
+        vp = vix_p1y[i]
+        others = [p[i] for p in (move_p1y, fxe_p1y, ovx_p1y, gvz_p1y, hyg_p1y) if p[i] is not None]
+        if vp is not None and len(others) >= 2:
+            vix_xasset_spread.append(vp - (sum(others) / len(others)))
+        else:
+            vix_xasset_spread.append(None)
+
+    vix_xasset_rank_series = rolling_pct_1y(vix_xasset_spread, 252)
+    # Blend raw VIX 1Y pct (40%) + relative cross-asset rank (60%) so extreme VIX stress + cross-asset lead tracks UBS 85-95% capitulation
+    vix_xasset_composite: list[float | None] = []
+    for vp, xr in zip(vix_p1y, vix_xasset_rank_series):
+        if vp is not None and xr is not None:
+            vix_xasset_composite.append(round(0.40 * vp + 0.60 * xr, 1))
+        elif vp is not None:
+            vix_xasset_composite.append(vp)
+        else:
+            vix_xasset_composite.append(None)
+
+    vix_xasset_now = vix_xasset_composite[i_last] if vix_xasset_composite[i_last] is not None else 50.0
+    vix_xasset_table = [
+        {"asset": "SPX Equity (VIX)", "level": round(vix[i_last] or 0.0, 1), "pct1y": vix_p1y[i_last] or 50.0},
+        {"asset": "10Y Rates (MOVE)", "level": round(move[i_last] or 0.0, 1), "pct1y": move_p1y[i_last] or 50.0},
+        {"asset": "EUR FX (FXE 20D RV)", "level": round(fxe_rv20[i_last] or 0.0, 1), "pct1y": fxe_p1y[i_last] or 50.0},
+        {"asset": "Crude Oil (OVX)", "level": round(ovx[i_last] or 0.0, 1), "pct1y": ovx_p1y[i_last] or 50.0},
+        {"asset": "Gold (GVZ)", "level": round(gvz[i_last] or 0.0, 1), "pct1y": gvz_p1y[i_last] or 50.0},
+        {"asset": "HY Credit (HYG 20D RV)", "level": round(hyg_rv20[i_last] or 0.0, 1), "pct1y": hyg_p1y[i_last] or 50.0},
+    ]
+    vix_xasset_1y = [
+        [dates[i], round(vix[i], 1), vix_xasset_composite[i]]
+        for i in range(max(0, len(dates) - 252), len(dates))
+        if vix[i] is not None and vix_xasset_composite[i] is not None
+    ]
+
+    #    (c) Indicative Leveraged/Inverse ETP Daily Rebalance Flow (UBS Chart 14 proxy, $B)
+    spy_1d = ((spy[i_last] / spy[i_last - 1]) - 1.0) if (spy[i_last] and spy[i_last - 1]) else 0.0
+    qqq_1d = ((qqq[i_last] / qqq[i_last - 1]) - 1.0) if (qqq[i_last] and qqq[i_last - 1]) else spy_1d
+    soxl_1d = ((soxl_c[i_last] / soxl_c[i_last - 1]) - 1.0) / 3.0 if (soxl_c[i_last] and soxl_c[i_last - 1]) else qqq_1d
+    # Effective L*(L-1) ~ 5.2x on blended 2x/3x ETP buckets matching UBS Chart 14 AUM ($23.9B Index, $60B QQQ/Tech, $18.8B Semis, $9.2B Sectors)
+    etp_rebal_idx = round(23.9 * 5.2 * spy_1d, 2)
+    etp_rebal_qqq = round(60.0 * 5.2 * qqq_1d, 2)
+    etp_rebal_semi = round(18.8 * 6.0 * soxl_1d, 2)
+    etp_rebal_sec = round(9.2 * 4.0 * spy_1d, 2)
+    etp_rebal_total = round(etp_rebal_idx + etp_rebal_qqq + etp_rebal_semi + etp_rebal_sec, 2)
+
+    #    (d) Simultaneous Death Cross & Risk Parity Equity/Bond Vol Ratio
     def death_cross_stats(px: list[float | None], ma50: list[float | None], ma200: list[float | None]) -> list[float]:
         spot = px[i_last] or 0.0
         m50 = ma50[i_last] or spot
@@ -943,10 +1042,11 @@ def build_dataset(timeout: int = 25) -> dict[str, Any]:
             disc_z[i],
         ])
         if irs_2m[i] is not None and irs_4m[i] is not None:
-            ubs_irs_full.append([dates[i], round(spx[i], 1), irs_2m[i], irs_4m[i]])
+            ubs_irs_full.append([dates[i], round(spx[i], 1), irs_2m[i], irs_4m[i], qqq_irs_4m[i]])
 
     daily_compact = downsample_daily(daily_full, tail_daily=75, step_early=5)
     ubs_irs_compact = downsample_daily(ubs_irs_full, tail_daily=75, step_early=5)
+    vix_xasset_compact = downsample_daily(vix_xasset_1y, tail_daily=60, step_early=2)
 
     # 65-day SPX log returns for Vol-Control Roll-Off Simulator
     spx_rets_65 = [
@@ -970,16 +1070,17 @@ def build_dataset(timeout: int = 25) -> dict[str, Any]:
     comp_prev_1w = comp_score[i_5d] if comp_score[i_5d] is not None else comp_now
     regime = classify_positioning_regime(comp_now)
 
-    # Sync live UBS 4M IRS into desk_benchmarks default
+    # Sync live UBS SPY 4M/2M & QQQ 4M IRS into desk_benchmarks default (Rebecca Cheong Chart 2 bands: >+5% Bullish, <-5% Bearish)
     irs_4m_now = irs_4m[i_last] if irs_4m[i_last] is not None else 0.0
     irs_2m_now = irs_2m[i_last] if irs_2m[i_last] is not None else 0.0
+    qqq_4m_now = qqq_irs_4m[i_last] if qqq_irs_4m[i_last] is not None else 0.0
     if "ubs_irs" in desk_benchmarks:
         desk_benchmarks["ubs_irs"]["val"] = irs_4m_now
-        desk_benchmarks["ubs_irs"]["date"] = f"{dates[i_last]} (Live)"
-        desk_benchmarks["ubs_irs"]["norm"] = round(clamp((irs_4m_now + 15.0) / 45.0 * 100.0, 5.0, 95.0), 0)
-        ubs_state_txt = "Bullish (>+25%)" if irs_4m_now > 25 else ("Neutral (0–25%)" if irs_4m_now >= 0 else "Bearish (<0%): fading rallies")
+        desk_benchmarks["ubs_irs"]["date"] = f"{dates[i_last]} (Live SPY)"
+        desk_benchmarks["ubs_irs"]["norm"] = round(clamp((irs_4m_now + 15.0) / 30.0 * 100.0, 5.0, 95.0), 0)
+        ubs_state_txt = "Bullish (>+5%)" if irs_4m_now >= 5.0 else ("Not Bearish (-5% to +5%)" if irs_4m_now >= -5.0 else "Bearish (<-5%)")
         desk_benchmarks["ubs_irs"]["note"] = (
-            f"{ubs_state_txt}; 2M {irs_2m_now:+.1f}%; NDX 50D-200D {ndx_dc[3]:+.2f}%"
+            f"{ubs_state_txt}; SPY 2M {irs_2m_now:+.1f}% · QQQ 4M {qqq_4m_now:+.1f}% · VIX X-Asset {vix_xasset_now:.0f}%"
         )
 
     summary = {
@@ -1041,15 +1142,40 @@ def build_dataset(timeout: int = 25) -> dict[str, Any]:
         "as_of": dates[i_last],
         "irs_2m": irs_2m_now,
         "irs_4m": irs_4m_now,
+        "qqq_irs_4m": qqq_4m_now,
         "irs_2m_1w_ago": irs_2m[i_5d] if irs_2m[i_5d] is not None else irs_2m_now,
         "irs_4m_1w_ago": irs_4m[i_5d] if irs_4m[i_5d] is not None else irs_4m_now,
         "dip_buys_20d": dip_buys_20d,
         "rally_fades_20d": rally_fades_20d,
+        "vix_xasset_rank": vix_xasset_now,
+        "vix_xasset_table": vix_xasset_table,
+        "vix_xasset_series": vix_xasset_compact,
+        "etp_rebal": {
+            "total_bn": etp_rebal_total,
+            "index_bn": etp_rebal_idx,
+            "qqq_tech_bn": round(etp_rebal_qqq + etp_rebal_semi, 2),
+            "semis_bn": etp_rebal_semi,
+            "sectors_bn": etp_rebal_sec,
+            "spy_1d_pct": round(spy_1d * 100.0, 2),
+            "qqq_1d_pct": round(qqq_1d * 100.0, 2),
+        },
         "spx_dc": spx_dc,
         "ndx_dc": ndx_dc,
         "tlt_rv20": tlt_rv_now,
         "rp_vol_ratio": rp_vol_ratio,
         "irs_series": ubs_irs_compact,
+        "desk_highlights": {
+            "as_of": "Nov 27 & Dec 7, 2026",
+            "stance": "Constructive / Recovery Bias (Not 2018Q4)",
+            "risk_control": "53% (5th pct 1Y; BE 1.12%; +$90-100B 1M buy on 50bps/d)",
+            "cta": "-13% (3rd pct 1Y; asymmetric to buy; ES1 buys 7595-7636)",
+            "vix_xasset_ubs": "87% Dec 7 (hit 92% capitulation Nov 25)",
+            "foreign_etfs": "39 consecutive buy days (+3.7x Z-score; Europe +4.3x)",
+            "tdf_flows": "+$56B Nov + $12B first 4d Dec (2.5x 2018 SPX ratio)",
+            "spx_si_pc": "SPX Short Int 2.36% (10Y High) · SPY P/C 1.52x",
+            "excess_flow": "SPX improved -$63B → -$4B; Nasdaq flipped -$33B → +$3B (Dec 7)",
+            "rmm_flow": "71% buy-the-dip freq (Nov); modest 2d dip-sell (34%-tile Dec 7)",
+        },
     }
 
     # Build clean 10-row Scorecard (used by Email Digest, GitHub Step Summary & Overview)
@@ -1065,7 +1191,7 @@ def build_dataset(timeout: int = 25) -> dict[str, Any]:
                 return {"code": "alert", "label": "Bearish / Stress", "pill": "pill-alert"}
             if val >= high_alert:
                 return {"code": "ok", "label": "Supportive", "pill": "pill-ok"}
-            return {"code": "warn", "label": "Caution", "pill": "pill-warn"}
+            return {"code": "warn", "label": "Not Bearish / Watch", "pill": "pill-warn"}
 
     scorecard = [
         {
@@ -1103,18 +1229,18 @@ def build_dataset(timeout: int = 25) -> dict[str, Any]:
         {
             "key": "ubs_irs",
             "pillar": "UBS Internals",
-            "label": "UBS 4M / 2M Intraday Recovery Score",
-            "display_val": f"4M {ubs_payload['irs_4m']:+.1f}% · 2M {ubs_payload['irs_2m']:+.1f}%",
-            "detail": f"Last 20D: {dip_buys_20d} dip-buys vs {rally_fades_20d} rally-fades (>+25% Bullish / <0% Bearish)",
-            "signal": sig_by_val(ubs_payload["irs_4m"], 0.0, 20.0, invert=True),
+            "label": "UBS SPY 4M/2M & QQQ 4M Recovery Score",
+            "display_val": f"SPY {ubs_payload['irs_4m']:+.1f}% / {ubs_payload['irs_2m']:+.1f}% · QQQ {qqq_4m_now:+.1f}%",
+            "detail": f"UBS scale: >+5% Bullish · -5%..+5% Not Bearish · <-5% Bearish (20D: {dip_buys_20d} dip-buys vs {rally_fades_20d} fades)",
+            "signal": sig_by_val(ubs_payload["irs_4m"], -5.0, 5.0, invert=True),
         },
         {
-            "key": "ubs_dc",
+            "key": "ubs_xasset",
             "pillar": "UBS Internals",
-            "label": "SPX / NDX Simultaneous Death-Cross Watch",
-            "display_val": f"NDX {ndx_dc[3]:+.2f}% · SPX {spx_dc[3]:+.2f}%",
-            "detail": f"50D vs 200D spread (NDX 20D ago: {ndx_dc[4]:+.2f}%) · Equity/TLT Vol {rp_vol_ratio:.2f}x",
-            "signal": sig_by_val(min(ndx_dc[3], spx_dc[3]), 1.0, 3.0, invert=True),
+            "label": "UBS VIX Cross-Asset Rank & Death Cross",
+            "display_val": f"VIX Rank {vix_xasset_now:.0f}% · NDX DC {ndx_dc[3]:+.2f}%",
+            "detail": f"VIX vs MOVE/OVX/GVZ/FXE/HYG (>=90% Capitulation / Over-Hedged) · Est ETP Rebal {etp_rebal_total:+.1f}B",
+            "signal": {"code": "ok", "label": "Over-Hedged / Cap", "pill": "pill-ok"} if vix_xasset_now >= 85.0 else ({"code": "warn", "label": "Elevated Vol", "pill": "pill-warn"} if vix_xasset_now >= 70.0 else {"code": "neutral", "label": "Normal", "pill": "pill-neutral"}),
         },
         {
             "key": "cftc_es_am",
@@ -1282,9 +1408,9 @@ def render_weekly_email_html(dataset: dict[str, Any]) -> str:
           </td>
           <td width="25%" style="padding:4px;">
             <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;">
-              <div style="font-size:10px;text-transform:uppercase;color:#64748b;font-weight:700;">UBS 4M Recovery</div>
-              <div style="font-size:19px;font-weight:800;color:{'#059669' if u['irs_4m'] >= 0 else '#dc2626'};margin-top:3px;">{u["irs_4m"]:+.1f}%</div>
-              <div style="font-size:11px;color:#475569;margin-top:2px;">2M {u["irs_2m"]:+.1f}% &middot; NDX DC {u["ndx_dc"][3]:+.2f}%</div>
+              <div style="font-size:10px;text-transform:uppercase;color:#64748b;font-weight:700;">UBS SPY/QQQ 4M</div>
+              <div style="font-size:19px;font-weight:800;color:{'#059669' if u['irs_4m'] >= 5 else ('#dc2626' if u['irs_4m'] < -5 else '#d97706')};margin-top:3px;">{u["irs_4m"]:+.1f}% <span style="font-size:12px;color:#64748b;">/ {u["qqq_irs_4m"]:+.1f}%</span></div>
+              <div style="font-size:11px;color:#475569;margin-top:2px;">SPY 2M {u["irs_2m"]:+.1f}% &middot; VIX Rank {u["vix_xasset_rank"]:.0f}%</div>
             </div>
           </td>
           <td width="25%" style="padding:4px;">
