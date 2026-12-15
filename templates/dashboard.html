@@ -236,7 +236,8 @@
         <button class="seg-btn" data-tf="3Y">3Y</button>
         <button class="seg-btn" data-tf="5Y">5Y</button>
       </div>
-      <button class="action-btn" id="refreshOpenBtn"><span id="refreshBtnIcon">&#8635;</span> Refresh Data</button>
+      <button class="action-btn" id="refreshOpenBtn"><span id="refreshBtnIcon">&#8635;</span> Refresh On Demand</button>
+      <button class="action-btn secondary" id="quickSyncBtn" title="Immediately pull the latest published dataset from GitHub (no token needed)">&#9889; Sync Latest</button>
       <button class="action-btn secondary" id="deskModalOpenBtn">&#9998; Log Desk Update</button>
       <button class="action-btn secondary" id="exportCsvBtn">&#8681; CSV</button>
       <button class="action-btn secondary" id="themeToggleBtn" title="Toggle Dark/Light theme">&#9728; Light</button>
@@ -2097,8 +2098,53 @@ document.getElementById("pullLatestBtn").addEventListener("click", async () => {
   }
 });
 
+document.getElementById("quickSyncBtn").addEventListener("click", async () => {
+  if (refreshState.busy) return;
+  const btn = document.getElementById("quickSyncBtn");
+  setBusy(true);
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spin">&#8635;</span> Syncing...`;
+  try {
+    await pullLatestPublishedData(true);
+  } catch (err) {
+    showToast("Sync failed — open Refresh On Demand for cloud/local trigger", true);
+  } finally {
+    setBusy(false);
+    btn.disabled = false;
+    btn.innerHTML = `&#9889; Sync Latest`;
+  }
+});
+
+async function autoSyncOnLoad() {
+  // Silently check for newer published positioning_data.json so browser HTML caching never shows stale data
+  try {
+    const { owner, repo } = repoInfo();
+    const prevUtc = DATA.meta && DATA.meta.generated_at_utc;
+    const urls = [];
+    if (window.location.protocol.startsWith("http")) {
+      urls.push(`./data/positioning_data.json?t=${Date.now()}`);
+    }
+    urls.push(`https://raw.githubusercontent.com/${owner}/${repo}/main/data/positioning_data.json?t=${Date.now()}`);
+    for (const u of urls) {
+      try {
+        const resp = await fetch(u, { cache: "no-store" });
+        if (!resp.ok) continue;
+        const fresh = await resp.json();
+        if (fresh && fresh.meta && fresh.meta.generated_at_utc && fresh.meta.generated_at_utc > (prevUtc || "")) {
+          DATA = fresh;
+          renderEverything();
+          showToast(`Auto-synced latest data (${DATA.meta.generated_at_hkt})`);
+          break;
+        }
+        break;
+      } catch (_) {}
+    }
+  } catch (_) {}
+}
+
 applyTheme();
 renderEverything();
+autoSyncOnLoad();
 </script>
 </body>
 </html>

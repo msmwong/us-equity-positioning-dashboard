@@ -1461,7 +1461,8 @@ def render_weekly_email_html(dataset: dict[str, Any]) -> str:
 
   <tr>
     <td style="padding:14px 24px 22px 24px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:center;">
-      <a href="{html.escape(meta["dashboard_url"])}" style="display:inline-block;padding:10px 20px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:8px;font-size:13px;font-weight:700;">Open Interactive Positioning Dashboard &#8599;</a>
+      <a href="{html.escape(meta["dashboard_url"])}" style="display:inline-block;padding:10px 18px;margin:4px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:8px;font-size:13px;font-weight:700;">Open Interactive Dashboard &#8599;</a>
+      <a href="https://github.com/{html.escape(meta["repo_owner"])}/{html.escape(meta["repo_name"])}/actions/workflows/{html.escape(meta["workflow_file"])}" style="display:inline-block;padding:10px 16px;margin:4px;background:#0f172a;color:#38bdf8;border:1px solid #334155;text-decoration:none;border-radius:8px;font-size:13px;font-weight:700;">&#8635; Trigger On-Demand Refresh &#8599;</a>
       <div style="margin-top:10px;font-size:11px;color:#64748b;">
         Covers VandaTrack, Citadel (Scott Rubner), UBS Internals (Rebecca Cheong), Deutsche Bank, Goldman Sachs, Morgan Stanley &amp; BofA frameworks.<br>
         Offline HTML copy attached &middot; Automated via GitHub Actions ({html.escape(meta["repo_owner"])}/{html.escape(meta["repo_name"])}).
