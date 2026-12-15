@@ -2,8 +2,10 @@ name: Weekly US Equity Positioning Update
 
 on:
   schedule:
-    # Every Monday at 00:00 UTC = 08:00 AM HKT (after Friday close & CFTC TFF release)
-    - cron: '0 0 * * 1'
+    # Daily post-US-close dashboard refresh: Mon-Fri 22:23 UTC = Tue-Sat 06:23 AM HKT
+    - cron: '23 22 * * 1-5'
+    # Weekly Monday morning email briefing (off :00 peak to avoid GitHub cron queue delays): 00:17 UTC = 08:17 AM HKT
+    - cron: '17 0 * * 1'
   workflow_dispatch:
     inputs:
       send_email:
@@ -56,14 +58,14 @@ jobs:
           s = d["summary"]
           u = d["ubs"]
           lines = [
-              "## US Equities Market Positioning Monitor — Weekly Snapshot",
+              "## US Equities Market Positioning Monitor — Snapshot",
               "",
               f"- **Generated:** {d['meta']['generated_at_hkt']} (`{d['meta']['generated_at_utc']}`)",
               f"- **Market Close:** `{s['as_of']}` | **CFTC TFF:** `{s['cftc_as_of']}`",
               f"- **Composite Score:** **{s['comp_score']:.1f}/100** (`{s['comp_z']:+.2f}σ`, **{s['regime']['label']}**)",
               f"- **Systematic vs Discretionary:** `{s['sys_z']:+.2f}σ` vs `{s['disc_z']:+.2f}σ`",
               f"- **10% Vol-Control / CTA:** `{s['vol_ctrl_alloc']:.1f}%` (RV20 `{s['rv20']:.1f}%`) | CTA `{s['cta_signal']:+.1f}%`",
-              f"- **UBS Internals (Cheong):** 4M Recovery `{u['irs_4m']:+.1f}%` | 2M `{u['irs_2m']:+.1f}%` | NDX 50D-200D `{u['ndx_dc'][3]:+.2f}%`",
+              f"- **UBS Internals (Cheong):** SPY 4M `{u['irs_4m']:+.1f}%` | SPY 2M `{u['irs_2m']:+.1f}%` | QQQ 4M `{u.get('qqq_irs_4m', 0):+.1f}%` | VIX X-Asset `{u.get('vix_xasset_rank', 0):.0f}%`",
               "",
               "| Pillar | Indicator | Latest | Regime |",
               "|---|---|---|---|",
@@ -87,7 +89,7 @@ jobs:
 
       - name: Commit and push updated data & dashboard
         env:
-          REFRESH_REASON: ${{ github.event.inputs.reason || 'scheduled weekly refresh' }}
+          REFRESH_REASON: ${{ github.event.inputs.reason || (github.event.schedule == '17 0 * * 1' && 'weekly Monday briefing' || 'daily post-US-close refresh') }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -111,8 +113,8 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-      - name: Send weekly positioning briefing email
-        if: github.event_name == 'schedule' || inputs.send_email == true
+      - name: Send positioning briefing email
+        if: github.event.schedule == '17 0 * * 1' || inputs.send_email == true
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}

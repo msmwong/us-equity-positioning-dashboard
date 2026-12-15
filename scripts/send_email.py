@@ -112,7 +112,7 @@ def main() -> int:
 
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = smtp_user
+    msg["From"] = f"US Equity Positioning Monitor <{smtp_user}>"
     msg["To"] = ", ".join(recipients)
     msg.set_content(plain_text)
     msg.add_alternative(html_body, subtype="html")
