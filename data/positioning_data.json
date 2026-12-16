@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "US Equities Market Positioning Monitor",
-    "generated_at_utc": "2026-12-15T01:19:45Z",
-    "generated_at_hkt": "2026-12-15 09:19 HKT",
+    "generated_at_utc": "2026-12-16T09:54:38Z",
+    "generated_at_hkt": "2026-12-16 17:54 HKT",
     "repo_owner": "msmwong",
     "repo_name": "us-equity-positioning-dashboard",
     "workflow_file": "weekly-update.yml",
@@ -10,9 +10,9 @@
     "series_count": 37,
     "transports": {
       "CFTC:RTY": "urllib",
+      "CFTC:VIX": "urllib",
       "CFTC:NQ": "urllib",
       "CFTC:ES": "urllib",
-      "CFTC:VIX": "urllib",
       "YF:^GSPC": "urllib",
       "YF:^NDX": "urllib",
       "YF:^VIX": "urllib",
@@ -71,16 +71,16 @@
     "cta_signal": -52.8,
     "cta_1w_ago": -31.2,
     "cta_pct5y": 4.5,
-    "retail_bull_share": 64.6,
-    "retail_bull_pct5y": 36.7,
-    "rsp_spy": 30.05,
-    "hyg_lqd": 73.34,
-    "comp_score": 26.7,
-    "comp_score_1w_chg": -3.5,
-    "comp_z": -0.71,
+    "retail_bull_share": 64.77,
+    "retail_bull_pct5y": 37.1,
+    "rsp_spy": 30.14,
+    "hyg_lqd": 73.17,
+    "comp_score": 26.5,
+    "comp_score_1w_chg": -3.7,
+    "comp_z": -0.72,
     "sys_z": -1.81,
-    "disc_z": 0.38,
-    "comp_pct5y": 10.7,
+    "disc_z": 0.37,
+    "comp_pct5y": 10.6,
     "regime": {
       "code": "underweight",
       "label": "Underweight / Defensive",
@@ -102,19 +102,19 @@
       "vix_carry": -0.07,
       "cftc_lm": 2.35,
       "cftc_am": -0.01,
-      "retail_lev": -1.57,
-      "credit": 0.38
+      "retail_lev": -1.54,
+      "credit": 0.25
     }
   },
   "ubs": {
     "as_of": "2026-12-14",
-    "irs_2m": -2.1,
-    "irs_4m": -3.8,
-    "qqq_irs_4m": 2.5,
+    "irs_2m": -4.0,
+    "irs_4m": -4.8,
+    "qqq_irs_4m": 1.1,
     "irs_2m_1w_ago": -1.1,
     "irs_4m_1w_ago": -5.1,
     "dip_buys_20d": 7,
-    "rally_fades_20d": 8,
+    "rally_fades_20d": 9,
     "vix_xasset_rank": 95.2,
     "vix_xasset_table": [
       {
@@ -130,7 +130,7 @@
       {
         "asset": "EUR FX (FXE 20D RV)",
         "level": 6.4,
-        "pct1y": 80.6
+        "pct1y": 82.5
       },
       {
         "asset": "Crude Oil (OVX)",
@@ -931,13 +931,13 @@
       ]
     ],
     "etp_rebal": {
-      "total_bn": 0.0,
-      "index_bn": 0.0,
-      "qqq_tech_bn": 0.0,
-      "semis_bn": 0.0,
-      "sectors_bn": 0.0,
-      "spy_1d_pct": 0.0,
-      "qqq_1d_pct": 0.0
+      "total_bn": -9.44,
+      "index_bn": -1.39,
+      "qqq_tech_bn": -7.64,
+      "semis_bn": -3.37,
+      "sectors_bn": -0.41,
+      "spy_1d_pct": -1.11,
+      "qqq_1d_pct": -1.37
     },
     "spx_dc": [
       6984.6,
@@ -953,8 +953,8 @@
       0.02,
       5.23
     ],
-    "tlt_rv20": 11.9,
-    "rp_vol_ratio": 2.35,
+    "tlt_rv20": 12.0,
+    "rp_vol_ratio": 2.33,
     "irs_series": [
       [
         "2021-12-07",
@@ -3136,9 +3136,9 @@
       [
         "2026-12-14",
         6984.6,
-        -2.1,
-        -3.8,
-        2.5
+        -4.0,
+        -4.8,
+        1.1
       ]
     ],
     "desk_highlights": {
@@ -5792,9 +5792,9 @@
       47.8,
       90.06,
       34.05,
-      48.2,
-      -0.05,
-      -0.95,
+      48.0,
+      -0.06,
+      -0.96,
       0.85
     ],
     [
@@ -5809,9 +5809,9 @@
       22.6,
       89.41,
       34.02,
-      42.6,
+      42.3,
       -0.22,
-      -1.08,
+      -1.09,
       0.65
     ],
     [
@@ -5826,10 +5826,10 @@
       24.8,
       88.65,
       34.13,
-      42.6,
-      -0.21,
-      -1.22,
-      0.8
+      42.4,
+      -0.22,
+      -1.23,
+      0.79
     ],
     [
       "2021-12-29",
@@ -5843,10 +5843,10 @@
       61.3,
       89.32,
       34.14,
-      64.0,
+      63.8,
       0.41,
-      -0.07,
-      0.9
+      -0.08,
+      0.89
     ],
     [
       "2022-01-05",
@@ -5860,9 +5860,9 @@
       21.1,
       89.71,
       34.52,
-      55.6,
-      0.16,
-      -0.73,
+      55.1,
+      0.15,
+      -0.76,
       1.05
     ],
     [
@@ -5877,9 +5877,9 @@
       30.4,
       88.99,
       34.52,
-      60.1,
-      0.29,
-      -0.46,
+      59.7,
+      0.28,
+      -0.48,
       1.05
     ],
     [
@@ -5894,9 +5894,9 @@
       -41.3,
       81.94,
       34.78,
-      34.6,
-      -0.46,
-      -1.61,
+      34.0,
+      -0.47,
+      -1.65,
       0.7
     ],
     [
@@ -5911,9 +5911,9 @@
       -62.4,
       74.27,
       34.95,
-      27.5,
-      -0.69,
-      -1.66,
+      27.2,
+      -0.7,
+      -1.68,
       0.29
     ],
     [
@@ -5928,9 +5928,9 @@
       -19.4,
       73.53,
       34.9,
-      25.8,
+      25.6,
       -0.75,
-      -1.31,
+      -1.32,
       -0.19
     ],
     [
@@ -5945,9 +5945,9 @@
       -9.4,
       71.66,
       35.03,
-      26.4,
+      26.2,
       -0.73,
-      -1.31,
+      -1.32,
       -0.15
     ],
     [
@@ -5962,9 +5962,9 @@
       -35.8,
       66.24,
       35.27,
-      19.5,
+      19.4,
       -0.99,
-      -1.59,
+      -1.6,
       -0.39
     ],
     [
@@ -5979,9 +5979,9 @@
       -22.2,
       62.6,
       35.45,
-      20.3,
+      20.2,
       -0.96,
-      -1.43,
+      -1.44,
       -0.48
     ],
     [
@@ -5996,10 +5996,10 @@
       -32.3,
       62.56,
       35.54,
-      20.2,
+      20.1,
       -0.96,
       -1.34,
-      -0.59
+      -0.58
     ],
     [
       "2022-03-11",
@@ -6032,7 +6032,7 @@
       35.36,
       27.8,
       -0.68,
-      -0.8,
+      -0.81,
       -0.55
     ],
     [
@@ -6050,7 +6050,7 @@
       30.2,
       -0.6,
       -0.47,
-      -0.73
+      -0.72
     ],
     [
       "2022-04-01",
@@ -6064,8 +6064,8 @@
       20.7,
       66.92,
       34.93,
-      30.6,
-      -0.58,
+      30.5,
+      -0.59,
       -0.48,
       -0.69
     ],
@@ -6083,7 +6083,7 @@
       35.05,
       32.8,
       -0.51,
-      -0.65,
+      -0.66,
       -0.37
     ],
     [
@@ -6099,7 +6099,7 @@
       64.38,
       35.44,
       35.9,
-      -0.41,
+      -0.42,
       -0.86,
       0.03
     ],
@@ -6133,7 +6133,7 @@
       55.31,
       35.67,
       23.9,
-      -0.81,
+      -0.82,
       -1.45,
       -0.18
     ],
@@ -6169,7 +6169,7 @@
       20.8,
       -0.94,
       -1.4,
-      -0.48
+      -0.47
     ],
     [
       "2022-05-23",
@@ -6234,7 +6234,7 @@
       -71.2,
       48.0,
       35.94,
-      15.6,
+      15.7,
       -1.16,
       -1.46,
       -0.86
@@ -6422,7 +6422,7 @@
       47.14,
       35.54,
       22.3,
-      -0.88,
+      -0.87,
       -0.87,
       -0.88
     ],
@@ -6489,10 +6489,10 @@
       -76.2,
       40.95,
       35.63,
-      17.7,
+      17.8,
       -1.06,
       -1.25,
-      -0.88
+      -0.87
     ],
     [
       "2022-10-07",
@@ -6507,7 +6507,7 @@
       41.34,
       35.88,
       20.3,
-      -0.96,
+      -0.95,
       -1.15,
       -0.76
     ],
@@ -6560,7 +6560,7 @@
       35.5,
       -0.43,
       -0.42,
-      -0.44
+      -0.43
     ],
     [
       "2022-11-04",
@@ -6575,7 +6575,7 @@
       42.56,
       36.64,
       30.2,
-      -0.6,
+      -0.59,
       -0.74,
       -0.45
     ],
@@ -6642,7 +6642,7 @@
       11.2,
       48.02,
       36.55,
-      36.7,
+      36.6,
       -0.39,
       -0.28,
       -0.51
@@ -6730,7 +6730,7 @@
       41.8,
       -0.24,
       -0.21,
-      -0.27
+      -0.26
     ],
     [
       "2023-01-19",
@@ -6897,7 +6897,7 @@
       2.4,
       49.24,
       35.0,
-      36.7,
+      36.6,
       -0.39,
       -0.17,
       -0.62
@@ -6931,8 +6931,8 @@
       37.6,
       51.61,
       35.15,
-      43.3,
-      -0.19,
+      43.2,
+      -0.2,
       0.26,
       -0.65
     ],
@@ -6984,7 +6984,7 @@
       34.9,
       57.9,
       0.23,
-      0.67,
+      0.66,
       -0.21
     ],
     [
@@ -7016,7 +7016,7 @@
       23.2,
       50.74,
       34.46,
-      54.3,
+      54.2,
       0.12,
       0.41,
       -0.16
@@ -7050,7 +7050,7 @@
       40.3,
       55.3,
       33.52,
-      59.1,
+      59.0,
       0.26,
       0.58,
       -0.05
@@ -7067,7 +7067,7 @@
       59.7,
       58.28,
       33.69,
-      67.0,
+      66.9,
       0.5,
       0.94,
       0.07
@@ -7118,7 +7118,7 @@
       59.6,
       64.12,
       33.73,
-      75.7,
+      75.6,
       0.8,
       1.0,
       0.59
@@ -7271,7 +7271,7 @@
       51.6,
       61.74,
       33.29,
-      71.7,
+      71.6,
       0.66,
       0.77,
       0.55
@@ -7307,7 +7307,7 @@
       33.29,
       66.7,
       0.5,
-      0.42,
+      0.41,
       0.58
     ],
     [
@@ -7322,8 +7322,8 @@
       -34.1,
       61.17,
       33.15,
-      58.5,
-      0.25,
+      58.4,
+      0.24,
       -0.34,
       0.83
     ],
@@ -7424,7 +7424,7 @@
       29.6,
       60.55,
       32.57,
-      65.5,
+      65.4,
       0.46,
       0.21,
       0.71
@@ -7443,7 +7443,7 @@
       31.95,
       70.5,
       0.62,
-      0.26,
+      0.25,
       0.99
     ],
     [
@@ -7526,7 +7526,7 @@
       78.0,
       70.58,
       33.02,
-      73.6,
+      73.5,
       0.72,
       1.01,
       0.44
@@ -7545,7 +7545,7 @@
       33.2,
       76.3,
       0.82,
-      1.02,
+      1.01,
       0.63
     ],
     [
@@ -7629,7 +7629,7 @@
       75.08,
       32.35,
       75.5,
-      0.8,
+      0.79,
       0.86,
       0.73
     ],
@@ -7647,7 +7647,7 @@
       31.86,
       78.3,
       0.9,
-      1.06,
+      1.05,
       0.74
     ],
     [
@@ -7781,9 +7781,9 @@
       51.8,
       79.48,
       32.17,
-      70.4,
+      70.3,
       0.61,
-      0.52,
+      0.51,
       0.71
     ],
     [
@@ -7849,7 +7849,7 @@
       53.7,
       71.3,
       31.76,
-      64.9,
+      64.8,
       0.44,
       0.28,
       0.6
@@ -8038,7 +8038,7 @@
       31.08,
       57.2,
       0.21,
-      -0.34,
+      -0.35,
       0.76
     ],
     [
@@ -8055,7 +8055,7 @@
       31.25,
       56.6,
       0.19,
-      -0.26,
+      -0.27,
       0.64
     ],
     [
@@ -8106,7 +8106,7 @@
       30.94,
       52.2,
       0.06,
-      -0.11,
+      -0.12,
       0.24
     ],
     [
@@ -11077,155 +11077,155 @@
       21.3,
       35.8,
       -52.8,
-      64.6,
-      30.05,
-      26.7,
-      -0.71,
+      64.77,
+      30.14,
+      26.5,
+      -0.72,
       -1.81,
-      0.38
+      0.37
     ]
   ],
   "sectors": [
     {
       "ticker": "XLK",
       "name": "Information Technology",
-      "price": 156.07,
-      "r1w": -2.95,
-      "r1m": -10.49,
-      "r3m": -15.31,
-      "rel1m": -3.31,
+      "price": 153.19,
+      "r1w": -2.57,
+      "r1m": -11.84,
+      "r3m": -16.63,
+      "rel1m": -3.96,
       "rv20": 53.5,
-      "pos52": 38.3,
+      "pos52": 34.5,
       "gs_flow": "+1.4σ Rebound (TMT)",
       "desk_tag": "Buy-Dip / Short Cover"
     },
     {
       "ticker": "XLC",
       "name": "Communication Services",
-      "price": 110.98,
-      "r1w": 2.73,
-      "r1m": 2.19,
-      "r3m": -3.55,
-      "rel1m": 9.37,
-      "rv20": 27.5,
-      "pos52": 54.9,
+      "price": 108.85,
+      "r1w": -0.96,
+      "r1m": 1.2,
+      "r3m": -4.54,
+      "rel1m": 9.08,
+      "rv20": 28.2,
+      "pos52": 44.4,
       "gs_flow": "+1.4σ Rebound (TMT)",
       "desk_tag": "Long Adds & Short Cover"
     },
     {
       "ticker": "XLF",
       "name": "Financials",
-      "price": 54.31,
-      "r1w": -3.79,
-      "r1m": -7.37,
-      "r3m": -4.77,
-      "rel1m": -0.19,
-      "rv20": 18.6,
-      "pos52": 57.1,
+      "price": 53.66,
+      "r1w": -4.6,
+      "r1m": -7.82,
+      "r3m": -5.61,
+      "rel1m": 0.07,
+      "rv20": 18.3,
+      "pos52": 51.4,
       "gs_flow": "-1.5σ (99th Pct Sell)",
       "desk_tag": "Extreme Shorting (5:1)"
     },
     {
       "ticker": "XLP",
       "name": "Consumer Staples",
-      "price": 89.28,
-      "r1w": -3.61,
-      "r1m": -2.37,
-      "r3m": 5.76,
-      "rel1m": 4.8,
-      "rv20": 15.8,
-      "pos52": 78.8,
+      "price": 89.05,
+      "r1w": -3.68,
+      "r1m": -2.21,
+      "r3m": 6.35,
+      "rel1m": 5.68,
+      "rv20": 14.7,
+      "pos52": 77.4,
       "gs_flow": "6-Wk Short Streak",
       "desk_tag": "Crowded Valuation Short"
     },
     {
       "ticker": "XLV",
       "name": "Health Care",
-      "price": 179.46,
-      "r1w": -3.19,
+      "price": 178.4,
+      "r1w": -3.74,
       "r1m": -5.02,
-      "r3m": 6.98,
-      "rel1m": 2.15,
-      "rv20": 21.5,
-      "pos52": 78.2,
+      "r3m": 6.41,
+      "rel1m": 2.86,
+      "rv20": 21.3,
+      "pos52": 76.0,
       "gs_flow": "Net Sold (Global)",
       "desk_tag": "Defensive Underweight"
     },
     {
       "ticker": "XLI",
       "name": "Industrials",
-      "price": 163.53,
-      "r1w": -4.17,
-      "r1m": -4.35,
-      "r3m": -3.77,
-      "rel1m": 2.82,
+      "price": 162.15,
+      "r1w": -2.85,
+      "r1m": -4.3,
+      "r3m": -3.97,
+      "rel1m": 3.58,
       "rv20": 28.6,
-      "pos52": 30.3,
+      "pos52": 26.1,
       "gs_flow": "AI Infra Pullback",
       "desk_tag": "Light Re-Risking"
     },
     {
       "ticker": "XLE",
       "name": "Energy",
-      "price": 58.82,
-      "r1w": -6.5,
-      "r1m": -7.18,
-      "r3m": -8.85,
-      "rel1m": -0.0,
-      "rv20": 25.7,
-      "pos52": 57.3,
+      "price": 58.28,
+      "r1w": -6.74,
+      "r1m": -9.4,
+      "r3m": -11.6,
+      "rel1m": -1.52,
+      "rv20": 25.2,
+      "pos52": 55.2,
       "gs_flow": "Modest Overweight",
       "desk_tag": "Inflation / Macro Hedge"
     },
     {
       "ticker": "XLY",
       "name": "Consumer Discretionary",
-      "price": 115.27,
-      "r1w": -3.9,
-      "r1m": -4.73,
-      "r3m": 2.14,
-      "rel1m": 2.45,
+      "price": 115.43,
+      "r1w": -1.62,
+      "r1m": -4.18,
+      "r3m": 4.1,
+      "rel1m": 3.71,
       "rv20": 26.8,
-      "pos52": 51.0,
+      "pos52": 51.8,
       "gs_flow": "Net Sold",
       "desk_tag": "Selective / TSLA Outflow"
     },
     {
       "ticker": "XLU",
       "name": "Utilities",
-      "price": 41.81,
-      "r1w": -5.85,
-      "r1m": -4.59,
-      "r3m": -0.02,
-      "rel1m": 2.59,
-      "rv20": 16.7,
-      "pos52": 30.2,
+      "price": 42.15,
+      "r1w": -4.55,
+      "r1m": -3.79,
+      "r3m": 2.01,
+      "rel1m": 4.09,
+      "rv20": 16.9,
+      "pos52": 34.2,
       "gs_flow": "Neutral / Power AI",
       "desk_tag": "Rate-Sensitive"
     },
     {
       "ticker": "XLRE",
       "name": "Real Estate",
-      "price": 43.57,
-      "r1w": -1.78,
-      "r1m": -2.29,
-      "r3m": 1.04,
-      "rel1m": 4.89,
+      "price": 43.54,
+      "r1w": -1.47,
+      "r1m": -1.85,
+      "r3m": 1.09,
+      "rel1m": 6.04,
       "rv20": 14.9,
-      "pos52": 59.3,
+      "pos52": 58.8,
       "gs_flow": "Net Bought (Rebound)",
       "desk_tag": "Rate-Sensitive Bounce"
     },
     {
       "ticker": "XLB",
       "name": "Materials",
-      "price": 49.86,
-      "r1w": -5.19,
-      "r1m": -5.96,
-      "r3m": -1.25,
-      "rel1m": 1.22,
-      "rv20": 26.9,
-      "pos52": 54.6,
+      "price": 49.1,
+      "r1w": -5.07,
+      "r1m": -6.19,
+      "r3m": -3.21,
+      "rel1m": 1.69,
+      "rv20": 27.3,
+      "pos52": 46.1,
       "gs_flow": "Schwab Top Net Buy",
       "desk_tag": "Cyclical Rotation"
     }
@@ -11369,8 +11369,8 @@
       "key": "composite",
       "pillar": "Composite",
       "label": "US Equity Positioning Score (DB Style)",
-      "display_val": "26.7 / 100 (-0.71σ)",
-      "detail": "10.7th pct 5Y · Sys -1.81σ vs Disc +0.38σ",
+      "display_val": "26.5 / 100 (-0.72σ)",
+      "detail": "10.6th pct 5Y · Sys -1.81σ vs Disc +0.37σ",
       "signal": {
         "code": "underweight",
         "label": "Underweight / Defensive",
@@ -11417,8 +11417,8 @@
       "key": "ubs_irs",
       "pillar": "UBS Internals",
       "label": "UBS SPY 4M/2M & QQQ 4M Recovery Score",
-      "display_val": "SPY -3.8% / -2.1% · QQQ +2.5%",
-      "detail": "UBS scale: >+5% Bullish · -5%..+5% Not Bearish · <-5% Bearish (20D: 7 dip-buys vs 8 fades)",
+      "display_val": "SPY -4.8% / -4.0% · QQQ +1.1%",
+      "detail": "UBS scale: >+5% Bullish · -5%..+5% Not Bearish · <-5% Bearish (20D: 7 dip-buys vs 9 fades)",
       "signal": {
         "code": "warn",
         "label": "Not Bearish / Watch",
@@ -11430,7 +11430,7 @@
       "pillar": "UBS Internals",
       "label": "UBS VIX Cross-Asset Rank & Death Cross",
       "display_val": "VIX Rank 95% · NDX DC +0.02%",
-      "detail": "VIX vs MOVE/OVX/GVZ/FXE/HYG (>=90% Capitulation / Over-Hedged) · Est ETP Rebal +0.0B",
+      "detail": "VIX vs MOVE/OVX/GVZ/FXE/HYG (>=90% Capitulation / Over-Hedged) · Est ETP Rebal -9.4B",
       "signal": {
         "code": "ok",
         "label": "Over-Hedged / Cap",
@@ -11465,7 +11465,7 @@
       "key": "retail_lev",
       "pillar": "Retail / Flows",
       "label": "3x Leveraged ETF Bull Share (10D MA)",
-      "display_val": "64.6% (37th pct 5Y)",
+      "display_val": "64.8% (37th pct 5Y)",
       "detail": "TQQQ+SOXL vs SQQQ+SOXS dollar-volume bull share · CFTC ES Non-Rept +6.5% OI",
       "signal": {
         "code": "neutral",
@@ -11477,7 +11477,7 @@
       "key": "breadth_credit",
       "pillar": "Breadth & Credit",
       "label": "RSP/SPY Breadth & HYG/LQD Credit",
-      "display_val": "RSP/SPY 30.05 · HYG/LQD 73.34",
+      "display_val": "RSP/SPY 30.14 · HYG/LQD 73.17",
       "detail": "SPX 52W DD -10.7% · NDX 52W DD -16.9%",
       "signal": {
         "code": "alert",
@@ -11513,11 +11513,11 @@
     },
     "ubs_irs": {
       "label": "UBS SPY 4M Intraday Recovery (%)",
-      "val": -3.8,
+      "val": -4.8,
       "unit": "%",
       "date": "2026-12-14 (Live SPY)",
-      "norm": 37.0,
-      "note": "Not Bearish (-5% to +5%); SPY 2M -2.1% · QQQ 4M +2.5% · VIX X-Asset 95%"
+      "norm": 34.0,
+      "note": "Not Bearish (-5% to +5%); SPY 2M -4.0% · QQQ 4M +1.1% · VIX X-Asset 95%"
     },
     "ubs_rc": {
       "label": "UBS Risk Control & CTA (%)",
