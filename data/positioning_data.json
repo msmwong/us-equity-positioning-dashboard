@@ -1,17 +1,17 @@
 {
   "meta": {
     "title": "US Equities Market Positioning Monitor",
-    "generated_at_utc": "2027-01-01T02:56:06Z",
-    "generated_at_hkt": "2027-01-01 10:56 HKT",
+    "generated_at_utc": "2027-01-02T02:46:46Z",
+    "generated_at_hkt": "2027-01-02 10:46 HKT",
     "repo_owner": "msmwong",
     "repo_name": "us-equity-positioning-dashboard",
     "workflow_file": "weekly-update.yml",
     "dashboard_url": "https://msmwong.github.io/us-equity-positioning-dashboard/",
     "series_count": 37,
     "transports": {
-      "CFTC:ES": "urllib",
-      "CFTC:NQ": "urllib",
       "CFTC:VIX": "urllib",
+      "CFTC:NQ": "urllib",
+      "CFTC:ES": "urllib",
       "CFTC:RTY": "urllib",
       "YF:^GSPC": "urllib",
       "YF:^NDX": "urllib",
